@@ -3,7 +3,7 @@ import AppKit
 @MainActor
 final class MenuBar: NSObject, NSMenuDelegate {
     enum Action {
-        case open, inspect, search
+        case open, inspect, search, settings
         case page(Page)
         case change(Entry)
         case apply(Change, undo: Bool)
@@ -35,15 +35,19 @@ final class MenuBar: NSObject, NSMenuDelegate {
         if enabled {
             let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
             status.button?.image = MenuIcon.make()
-            status.button?.toolTip = L10n.text("Doyi · Default Apps")
-            status.button?.setAccessibilityLabel(L10n.text("Doyi"))
             status.menu = menu
             item = status
+            updateLanguage()
         } else if let item {
             NSStatusBar.system.removeStatusItem(item)
             self.item = nil
             menu.removeAllItems()
         }
+    }
+
+    func updateLanguage() {
+        item?.button?.toolTip = L10n.text("Doyi · Default Apps")
+        item?.button?.setAccessibilityLabel(L10n.text("Doyi"))
     }
 
     @discardableResult
@@ -109,6 +113,9 @@ final class MenuBar: NSObject, NSMenuDelegate {
         let toggle = add(L10n.text("Automatic Lightweight Mode"), to: menu, action: .toggleLightweight)
         toggle.state = lightweight ? .on : .off
         toggle.toolTip = L10n.text("Release the interface when you close the window.")
+        let settings = add(L10n.text("Settings…"), to: menu, action: .settings)
+        settings.image = symbol("gearshape")
+        settings.keyEquivalent = ","
         menu.addItem(
             withTitle: L10n.text("Quit Doyi"), action: #selector(NSApplication.terminate(_:)),
             keyEquivalent: "q"

@@ -4,12 +4,14 @@ import AppKit
     @main
 #endif
 @MainActor
-final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuItemValidation {
     private var window: NSWindow?
     private var mainView: MainView? { window?.contentView as? MainView }
     private let menuBar = MenuBar()
-    private let menuPreference = "showInMenuBar"
-    private let lightPreference = "automaticLightweight"
+    private var preferences = Preferences(defaults: .standard)
+    private var settings: SettingsWindow?
+    private var hasWindows: Bool { window != nil || settings != nil }
+    private var menuToggle: NSMenuItem?
     private static let menuOnly = CommandLine.arguments.contains("--menu-only")
     private var menuModel: AssociationModel?
     private var lightToggle: NSMenuItem?
@@ -43,8 +45,8 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        let defaults = UserDefaults.standard
-        defaults.register(defaults: [menuPreference: true, lightPreference: true])
+        L10n.use(preferences.language)
+        NSApp.appearance = preferences.theme.appearance
         menuBar.favorites = { [weak self] in
             self?.currentModel.menuFavorites(limit: MenuBar.favoriteLimit) ?? []
         }
@@ -55,9 +57,17 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self?.idleTask?.cancel()
             if !tracking { self?.scheduleIdleCleanup() }
         }
-        menuBar.lightweight = defaults.bool(forKey: lightPreference)
-        menuBar.setEnabled(defaults.bool(forKey: menuPreference))
-        if !Self.menuOnly || !menuBar.isEnabled { show(.open) }
+        updateMenuOptions()
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        let atLogin =
+            event?.eventID == kAEOpenApplication
+            && (event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+                || event?.paramDescriptor(forKeyword: keyAELaunchedAsLogInItem) != nil)
+        if (Self.menuOnly || atLogin) && menuBar.isEnabled {
+            NSApp.setActivationPolicy(.accessory)
+        } else {
+            show(.open)
+        }
     }
 
     private func createWindow() {
@@ -86,6 +96,9 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func show(_ action: MenuBar.Action) {
         guard !quitting, !isChanging else { return }
         switch action {
+        case .settings:
+            openSettings()
+            return
         case .toggleLightweight:
             toggleLightweight()
             return
@@ -108,7 +121,7 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let model = mainView.model
         guard window.attachedSheet == nil, model.modal == nil, NSApp.modalWindow == nil else { return }
         switch action {
-        case .open, .apply, .toggleLightweight: break
+        case .open, .apply, .toggleLightweight, .settings: break
         case .inspect: mainView.inspect()
         case .search: mainView.find()
         case .page(let page):
@@ -150,6 +163,7 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 message.informativeText = details
                 message.runModal()
             }
+            settings?.refresh()
             scheduleIdleCleanup()
         }
     }
@@ -157,12 +171,20 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func windowShouldClose(_ sender: NSWindow) -> Bool { !isChanging && sender.attachedSheet == nil }
 
     func windowWillClose(_ notification: Notification) {
-        guard let closing = notification.object as? NSWindow, closing === window else { return }
-        mainView?.model.cancelLoad()
-        window = nil
-        lightToggle = nil
-        AppArtwork.clear()
-        guard menuBar.isEnabled, !quitting else { return }
+        guard let closing = notification.object as? NSWindow else { return }
+        if closing === settings {
+            settings?.cancelCheck()
+            settings = nil
+        } else if closing === window {
+            mainView?.model.cancelLoad()
+            window = nil
+            AppArtwork.clear()
+            if settings != nil { configureMenu() }
+        } else {
+            return
+        }
+        guard !hasWindows, menuBar.isEnabled, !quitting else { return }
+        menuModel = nil
         NSApp.setActivationPolicy(.accessory)
         if menuBar.lightweight { enterLightweightMode() }
     }
@@ -171,10 +193,10 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // Check once after interaction ends, not on a repeating background timer.
     private func scheduleIdleCleanup() {
         idleTask?.cancel()
-        guard window == nil, menuBar.lightweight, menuBar.isEnabled, !quitting else { return }
+        guard !hasWindows, menuBar.lightweight, menuBar.isEnabled, !quitting else { return }
         idleTask = Task { [weak self] in
             do { try await Task.sleep(for: .seconds(30)) } catch { return }
-            guard let self, self.window == nil, !self.menuBar.tracking, !self.isChanging,
+            guard let self, !self.hasWindows, !self.menuBar.tracking, !self.isChanging,
                 NSApp.modalWindow == nil, self.menuBar.lightweight, self.menuBar.isEnabled
             else { return }
             self.menuBar.menu.removeAllItems()
@@ -192,7 +214,7 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
     // AppKit keeps window caches alive after close. Hand off to the same signed
     // app without constructing any windows. Keep this menu if launch fails.
     private func enterLightweightMode() {
-        guard !handingOff, !quitting, window == nil, menuBar.isEnabled, menuBar.lightweight,
+        guard !handingOff, !quitting, !hasWindows, menuBar.isEnabled, menuBar.lightweight,
             Bundle.main.bundleURL.pathExtension == "app"
         else { return }
         handingOff = true
@@ -214,7 +236,7 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
                     if next.isFinishedLaunching || next.isTerminated { break }
                     try await Task.sleep(for: .milliseconds(50))
                 }
-                guard next.isFinishedLaunching, !next.isTerminated, window == nil,
+                guard next.isFinishedLaunching, !next.isTerminated, !hasWindows,
                     menuBar.isEnabled, menuBar.lightweight, !quitting, !menuBar.tracking, !isChanging,
                     NSApp.modalWindow == nil
                 else {
@@ -236,12 +258,72 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
         return .terminateNow
     }
 
-    @objc private func toggleLightweight() {
+    @objc private func openSettings() {
+        guard !quitting, !isChanging else { return }
         idleTask?.cancel()
-        menuBar.lightweight.toggle()
-        UserDefaults.standard.set(menuBar.lightweight, forKey: lightPreference)
+        if NSApp.activationPolicy() != .regular { NSApp.setActivationPolicy(.regular) }
+        if settings == nil {
+            let panel = SettingsWindow(preferences: preferences)
+            panel.delegate = self
+            panel.onChange = { [weak self] in self?.apply($0) }
+            panel.historyCount = { [weak self] in self?.currentModel.history.count ?? 0 }
+            panel.clearHistory = { [weak self] in
+                guard let self, self.canEditData else { return }
+                self.currentModel.changes.history.clear()
+            }
+            settings = panel
+            if window == nil { configureMenu() }
+        }
+        settings?.refresh()
+        NSApp.activate()
+        settings?.makeKeyAndOrderFront(nil)
+    }
+
+    private var canEditData: Bool {
+        guard !isChanging, window?.attachedSheet == nil, mainView?.model.modal == nil else {
+            window?.makeKeyAndOrderFront(nil)
+            return false
+        }
+        return true
+    }
+
+    private func apply(_ next: Preferences) {
+        let languageChanged = next.language != preferences.language
+        if languageChanged && !canEditData {
+            settings?.update(preferences)
+            return
+        }
+        idleTask?.cancel()
+        if next.theme != preferences.theme { NSApp.appearance = next.theme.appearance }
+        preferences = next
+        preferences.save(to: .standard)
+        if languageChanged {
+            L10n.use(next.language)
+            if let window {
+                window.title = L10n.text("Doyi")
+                mainView?.relocalize(in: window)
+            }
+            menuBar.updateLanguage()
+            configureMenu()
+        }
+        updateMenuOptions()
+        settings?.update(preferences)
+        if !hasWindows && menuBar.lightweight { enterLightweightMode() }
+    }
+
+    private func updateMenuOptions() {
+        menuBar.setEnabled(preferences.showInMenuBar)
+        menuBar.lightweight = preferences.showInMenuBar && preferences.automaticLightweight
+        menuToggle?.state = menuBar.isEnabled ? .on : .off
         lightToggle?.state = menuBar.lightweight ? .on : .off
-        if window == nil, menuBar.lightweight { enterLightweightMode() }
+        lightToggle?.isEnabled = menuBar.isEnabled
+    }
+
+    @objc private func toggleLightweight() {
+        guard menuBar.isEnabled else { return }
+        var next = preferences
+        next.automaticLightweight.toggle()
+        apply(next)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
@@ -250,16 +332,22 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     @objc private func toggleMenuBar(_ sender: NSMenuItem) {
-        menuBar.setEnabled(!menuBar.isEnabled)
-        UserDefaults.standard.set(menuBar.isEnabled, forKey: menuPreference)
-        sender.state = menuBar.isEnabled ? .on : .off
+        var next = preferences
+        next.showInMenuBar.toggle()
+        apply(next)
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
-        mainView?.becameActive()
+        settings?.refresh()
+        if NSApp.keyWindow !== settings || settings == nil { mainView?.becameActive() }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { !menuBar.isEnabled }
+
+    func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem === lightToggle { return menuBar.isEnabled }
+        return !quitting && !isChanging
+    }
 
     private func configureMenu() {
         let main = NSMenu()
@@ -274,6 +362,9 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
         app.addItem(
             withTitle: L10n.text("About Doyi"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
             keyEquivalent: "")
+        app.addItem(.separator())
+        app.addItem(withTitle: L10n.text("Settings…"), action: #selector(openSettings), keyEquivalent: ",").target =
+            self
         app.addItem(.separator())
         app.addItem(withTitle: L10n.text("Hide Doyi"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(
@@ -303,6 +394,7 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let toggle = view.addItem(
             withTitle: L10n.text("Show Doyi in Menu Bar"),
             action: #selector(toggleMenuBar(_:)), keyEquivalent: "")
+        menuToggle = toggle
         toggle.target = self
         toggle.state = menuBar.isEnabled ? .on : .off
         let light = view.addItem(
@@ -311,6 +403,7 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
         light.target = self
         light.state = menuBar.lightweight ? .on : .off
         lightToggle = light
+        light.isEnabled = menuBar.isEnabled
         NSApp.mainMenu = main
     }
 }

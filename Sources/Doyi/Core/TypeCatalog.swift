@@ -45,6 +45,14 @@ enum TypeCatalog {
         case "public.plain-text": title = L10n.text("Plain Text")
         case "public.jpeg": title = L10n.text("JPEG Image")
         case "public.png": title = L10n.text("PNG Image")
+        case "com.compuserve.gif": title = L10n.text("GIF Image")
+        case "org.webmproject.webp": title = L10n.text("WebP Image")
+        case "public.mpeg-4": title = L10n.text("MPEG-4 Video")
+        case "public.mpeg-4-audio": title = L10n.text("MPEG-4 Audio")
+        case "public.mp3": title = L10n.text("MP3 Audio")
+        case "public.zip-archive": title = L10n.text("ZIP Archive")
+        case "public.json": title = L10n.text("JSON Document")
+        case "public.html": title = L10n.text("HTML Document")
         case "net.daringfireball.markdown": title = L10n.text("Markdown Document")
         default:
             title =

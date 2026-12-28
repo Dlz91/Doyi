@@ -54,6 +54,16 @@ final class MainView: NSView, NSSearchFieldDelegate {
         watch()
     }
 
+    func relocalize(in window: NSWindow) {
+        let content = MainView(frame: bounds, model: model)
+        content.sidebar.isHidden = sidebar.isHidden
+        content.files.sortDescriptors = files.sortDescriptors
+        window.contentView = content
+        model.refreshActiveView()
+        content.watch()
+        window.makeFirstResponder(content.files)
+    }
+
     func becameActive() {
         if model.modal == nil && !model.loading && !model.rows.isEmpty { model.refreshActiveView() }
     }

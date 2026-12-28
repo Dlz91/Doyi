@@ -4,14 +4,15 @@ import Foundation
 enum SchemeCatalog {
     private struct Family {
         let key: String
-        let title: String
+        let localizedTitle: @Sendable () -> String
+        var title: String { localizedTitle() }
     }
 
     private static let families: [String: Family] = {
         var result = [String: Family]()
-        func add(_ names: String, _ title: String) {
+        func add(_ names: String, _ title: @autoclosure @escaping @Sendable () -> String) {
             let keys = names.components(separatedBy: " ")
-            let family = Family(key: keys[0], title: title)
+            let family = Family(key: keys[0], localizedTitle: title)
             for key in keys { result[key] = family }
         }
         add("https http", L10n.text("Web Browsing"))

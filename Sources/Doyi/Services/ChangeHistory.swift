@@ -22,6 +22,11 @@ final class ChangeHistory {
             } ?? []
     }
 
+    func clear() {
+        batches = []
+        defaults.removeObject(forKey: Self.key)
+    }
+
     // Preserve the existing on-disk schema. A stopped batch only contains verified writes.
     func record(_ verified: [Change]) {
         guard !verified.isEmpty else { return }
