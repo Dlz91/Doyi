@@ -103,7 +103,11 @@ final class TitleCell: NSView {
     func configure(_ item: Entry) {
         artwork = TypeIcon.image(item)
         name = item.title
-        detail = item.ambiguous ? item.id.raw : ""
+        if !item.ambiguous, !item.dotfileNames.isEmpty {
+            detail = item.tags.count == 1 ? L10n.text("Matches *.%@ only", item.tags[0]) : L10n.text("Extensions only")
+        } else {
+            detail = item.ambiguous ? item.id.raw : ""
+        }
         toolTip = item.title + "  ·  " + (item.group == .links ? item.suffixes : item.id.raw)
         setAccessibilityElement(true)
         setAccessibilityRole(.staticText)

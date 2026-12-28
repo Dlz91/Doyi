@@ -91,6 +91,7 @@
 "Excluded" = "Excluded";
 "Extension / Scheme" = "Extension / Scheme";
 "Extension" = "Extension";
+"Extensions only" = "Extensions only";
 "Favorites" = "Favorites";
 "Feishu / Lark" = "Feishu / Lark";
 "File Transfer" = "File Transfer";
@@ -99,10 +100,15 @@
 "Find My" = "Find My";
 "Follow System" = "Follow System";
 "Font Book" = "Font Book";
+"For %@, use Get Info (⌘I) in Finder." = "For %@, use Get Info (⌘I) in Finder.";
 "Freeform" = "Freeform";
 "GIF Image" = "GIF Image";
 "Games" = "Games";
 "General" = "General";
+"Git Attributes" = "Git Attributes";
+"Git Configuration" = "Git Configuration";
+"Git Ignore Rules" = "Git Ignore Rules";
+"Git Submodules" = "Git Submodules";
 "HTML Document" = "HTML Document";
 "Help" = "Help";
 "Hide Doyi" = "Hide Doyi";
@@ -132,6 +138,7 @@
 "Manual Pages" = "Manual Pages";
 "Maps" = "Maps";
 "Markdown Document" = "Markdown Document";
+"Matches *.%@ only" = "Matches *.%@ only";
 "Media Links" = "Media Links";
 "Messages Store" = "Messages Store";
 "More Favorites" = "More Favorites";
@@ -146,6 +153,7 @@
 "No Changes Yet" = "No Changes Yet";
 "No matches" = "No matches";
 "No matches. Choose another app." = "No matches. Choose another app.";
+"No matching extension. Use + to add one or ⌘I in Finder for a single file." = "No matching extension. Use + to add one or ⌘I in Finder for a single file.";
 "No previous app" = "No previous app";
 "No types. Use + to add one." = "No types. Use + to add one.";
 "None" = "None";

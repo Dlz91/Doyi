@@ -91,6 +91,7 @@
 "Excluded" = "已排除";
 "Extension / Scheme" = "扩展名 / 协议";
 "Extension" = "文件扩展名";
+"Extensions only" = "仅匹配扩展名";
 "Favorites" = "常用";
 "Feishu / Lark" = "飞书";
 "File Transfer" = "文件传输";
@@ -99,10 +100,15 @@
 "Find My" = "查找";
 "Follow System" = "跟随系统";
 "Font Book" = "字体册";
+"For %@, use Get Info (⌘I) in Finder." = "若要单独设置 %@，请在访达中按 ⌘I。";
 "Freeform" = "无边记";
 "GIF Image" = "GIF 图像";
 "Games" = "游戏";
 "General" = "通用";
+"Git Attributes" = "Git 属性";
+"Git Configuration" = "Git 配置";
+"Git Ignore Rules" = "Git 忽略规则";
+"Git Submodules" = "Git 子模块";
 "HTML Document" = "HTML 文档";
 "Help" = "帮助";
 "Hide Doyi" = "隐藏得宜";
@@ -132,6 +138,7 @@
 "Manual Pages" = "命令手册";
 "Maps" = "地图导航";
 "Markdown Document" = "Markdown 文档";
+"Matches *.%@ only" = "仅匹配 *.%@ 扩展名";
 "Media Links" = "媒体链接";
 "Messages Store" = "信息应用商店";
 "More Favorites" = "更多常用类型";
@@ -146,6 +153,7 @@
 "No Changes Yet" = "还没有更改记录";
 "No matches" = "没有匹配的类型或应用";
 "No matches. Choose another app." = "未找到匹配项，可选择其他应用。";
+"No matching extension. Use + to add one or ⌘I in Finder for a single file." = "未找到匹配的扩展名。可用 + 添加，或在访达按 ⌘I 单独设置文件。";
 "No previous app" = "无法撤销";
 "No types. Use + to add one." = "暂无类型，可用右上角 ＋ 添加";
 "None" = "未设置";

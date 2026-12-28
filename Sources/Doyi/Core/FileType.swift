@@ -39,7 +39,8 @@ enum Group: String, CaseIterable, Sendable {
         case .video: "mp4 mov mkv avi webm m4v flv wmv mpg mpeg ts mts m2ts 3gp vob ogv rmvb m3u8"
         case .audio: "mp3 flac wav m4a aac ogg opus aiff aif alac wma mid midi ape caf m4r mka m3u pls cue"
         case .code:
-            "json html js ts css xml yaml yml toml go py java swift log sh php htm jsx tsx mts cts mjs cjs vue svelte scss less c h cpp cc hpp m mm rs rb kt kts sql plist lua zsh fish bash dart cs ini cfg conf env properties gradle groovy r scala ex erl hs patch diff graphql wasm proto lock ipynb"
+            "json html js ts css xml yaml yml toml go py java swift log sh php htm jsx tsx mts cts mjs cjs vue svelte scss less c h cpp cc hpp m mm rs rb kt kts sql plist lua zsh fish bash dart cs ini cfg conf properties gradle groovy r scala ex erl hs patch diff graphql wasm proto lock ipynb "
+                + TypeCatalog.dotfileExtensions.sorted().joined(separator: " ")
         case .archives: "zip rar 7z tar gz bz2 xz tgz tbz2 zst lz lzma cab cpio jar war"
         case .other: "torrent srt ass vtt sub ttf otf woff woff2 sqlite db"
         case .links:
@@ -97,13 +98,19 @@ struct Entry: Identifiable, Sendable, Equatable {
         return tags.map { "." + $0 }
     }
 
+    var dotfileNames: [String] {
+        tags.filter(TypeCatalog.dotfileExtensions.contains).map { "." + $0 }
+    }
+
     var suffixes: String { labels.joined(separator: "   ") }
 
     var appName: String { localizedApp ?? app.map(displayName) ?? L10n.text("None") }
 
     func matches(_ text: String) -> Bool {
         if text.isEmpty { return true }
-        if text.hasPrefix(".") { return tags.contains { $0.hasPrefix(text.dropFirst().lowercased()) } }
+        if let prefix = TypeCatalog.extensionPrefix(text) {
+            return tags.contains { $0.hasPrefix(prefix) }
+        }
         return [title, id.raw, appName, app?.lastPathComponent ?? "", suffixes, group.title]
             .contains { $0.localizedCaseInsensitiveContains(text) }
     }

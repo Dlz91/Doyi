@@ -42,7 +42,7 @@ final class AssociationModel {
         self.defaults = defaults
         extra = defaults.stringArray(forKey: "extensions") ?? []
         schemes = defaults.stringArray(forKey: "schemes") ?? []
-        favorites = defaults.stringArray(forKey: "favorites")
+        favorites = defaults.stringArray(forKey: "favorites").map(Self.restoredFavorites)
         changes = ChangeCoordinator(service: service, defaults: defaults)
     }
 
@@ -64,6 +64,17 @@ final class AssociationModel {
     }
 
     var searching: Bool { !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var noMatchesMessage: String {
+        let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let ext = TypeCatalog.normalize(term, scheme: false), TypeCatalog.dotfileExtensions.contains(ext) {
+            return L10n.text("For %@, use Get Info (⌘I) in Finder.", "." + ext)
+        }
+        if TypeCatalog.extensionPrefix(term) != nil {
+            return L10n.text("No matching extension. Use + to add one or ⌘I in Finder for a single file.")
+        }
+        return L10n.text("No matches")
+    }
 
     var favoriteEntries: [Entry] {
         let byKey = Dictionary(uniqueKeysWithValues: rows.map { ($0.id.key, $0) })
@@ -87,6 +98,22 @@ final class AssociationModel {
                 TypeCatalog.allowed(type), let ext = type.preferredFilenameExtension
             else { return nil }
             return TypeCatalog.file(type, ext: ext)
+        }
+    }
+
+    // Older versions pinned unconstrained dynamic identifiers. Resolve only
+    // those pins, leaving verified change history and stored preferences intact.
+    private static func restoredFavorites(_ keys: [String]) -> [String] {
+        var seen = Set<String>()
+        return keys.compactMap { key in
+            var resolved = key
+            if key.hasPrefix("type:dyn."), let type = UTType(String(key.dropFirst(5))),
+                !type.conforms(to: .data), let ext = type.preferredFilenameExtension,
+                let file = TypeCatalog.fileTypes(for: ext).first, file.isDynamic
+            {
+                resolved = Target.type(file.identifier).key
+            }
+            return seen.insert(resolved).inserted ? resolved : nil
         }
     }
 
@@ -200,8 +227,7 @@ final class AssociationModel {
             defaults.set(schemes, forKey: "schemes")
             page = .category(.links)
         } else {
-            let matches = UTType.types(tag: s, tagClass: .filenameExtension, conformingTo: nil)
-            guard matches.contains(where: TypeCatalog.allowed) else {
+            guard !TypeCatalog.fileTypes(for: s).isEmpty else {
                 error = L10n.text("Unsupported file type.")
                 return
             }
@@ -215,7 +241,11 @@ final class AssociationModel {
     }
 
     func inspect(_ url: URL) {
-        if let info = FileInfo(url: url, service: service) {
+        if url.isFileURL, !url.hasDirectoryPath, url.pathExtension.isEmpty, url.lastPathComponent.hasPrefix("."),
+            (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) != true
+        {
+            error = L10n.text("For %@, use Get Info (⌘I) in Finder.", url.lastPathComponent)
+        } else if let info = FileInfo(url: url, service: service) {
             modal = .inspect(info)
         } else {
             error = L10n.text("Choose a supported document.")

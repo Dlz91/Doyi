@@ -5,6 +5,30 @@ enum TypeCatalog {
     static let popular = "pdf md txt docx xlsx pptx jpg png gif webp mp4 mkv mp3 zip json html".components(
         separatedBy: " ")
 
+    private static let dotfileTitles = [
+        "gitignore": "Git Ignore Rules", "gitattributes": "Git Attributes",
+        "gitconfig": "Git Configuration", "gitmodules": "Git Submodules",
+    ]
+
+    // Search these as suffixes, but distinguish them from standalone dotfiles in the UI.
+    static let dotfileExtensions = Set(dotfileTitles.keys).union([
+        "gitkeep", "git-blame-ignore-revs", "hgignore", "ignore", "rgignore", "fdignore", "agignore",
+        "env", "envrc", "editorconfig", "dockerignore", "containerignore", "vscodeignore",
+        "npmrc", "npmignore", "yarnrc", "yarnignore", "nvmrc", "node-version",
+        "babelrc", "browserslistrc", "eslintrc", "eslintignore", "prettierrc", "prettierignore",
+        "stylelintrc", "stylelintignore", "postcssrc", "lintstagedrc", "watchmanconfig",
+        "profile", "bashrc", "bash_profile", "bash_logout", "bash_aliases", "inputrc",
+        "zshrc", "zshenv", "zprofile", "zlogin", "zlogout", "vimrc", "gvimrc", "screenrc", "exrc", "ripgreprc",
+        "python-version", "ruby-version", "tool-versions", "flake8", "coveragerc", "pypirc", "gemrc", "codespellrc",
+        "swiftformat", "clang-format", "clang-tidy", "bazelrc", "htaccess", "htpasswd", "netrc", "curlrc", "wgetrc",
+    ])
+
+    static func extensionPrefix(_ input: String) -> String? {
+        let pattern = input.first == "*" ? input.dropFirst() : input[...]
+        guard let dot = pattern.first, ".。．".contains(dot) else { return nil }
+        return pattern.dropFirst().lowercased()
+    }
+
     static func normalize(_ input: String, scheme: Bool) -> String? {
         var s = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if scheme {
@@ -13,7 +37,7 @@ enum TypeCatalog {
                 !["file", "data", "javascript", "about"].contains(s)
             else { return nil }
         } else {
-            if s.hasPrefix(".") { s.removeFirst() }
+            s = extensionPrefix(s) ?? s
             guard !s.isEmpty, s.count <= 40,
                 s.allSatisfy({ $0.isLetter || $0.isNumber || "-_+".contains($0) })
             else { return nil }
@@ -27,6 +51,16 @@ enum TypeCatalog {
                 UTType.data, .item, .content, .text, .image, .movie, .audio, .archive, .executable, .folder, .directory,
                 .application, .applicationBundle, .bundle,
             ].contains(t)
+    }
+
+    static func fileTypes(for ext: String) -> [UTType] {
+        let types = UTType.types(tag: ext, tagClass: .filenameExtension, conformingTo: nil).filter(allowed)
+        // A data-only lookup can invent a dynamic type for a known directory or app.
+        guard !types.isEmpty, !types.contains(where: { $0.conforms(to: .data) }) else { return types }
+        // Match the type macOS assigns to an ordinary file, even when an app
+        // declares another type for the same tag without declaring data conformance.
+        let files = UTType.types(tag: ext, tagClass: .filenameExtension, conformingTo: .data).filter(allowed)
+        return files + types.filter { !$0.isDynamic && !files.contains($0) }
     }
 
     static func file(_ t: UTType, ext: String, fallback: Group = .other) -> Entry {
@@ -55,10 +89,14 @@ enum TypeCatalog {
         case "public.html": title = L10n.text("HTML Document")
         case "net.daringfireball.markdown": title = L10n.text("Markdown Document")
         default:
-            title =
-                t.isDynamic
-                ? ext.uppercased() + L10n.text(" File")
-                : (t.localizedDescription ?? ext.uppercased() + L10n.text(" File"))
+            if let key = dotfileTitles[ext] {
+                title = L10n.text(key)
+            } else {
+                title =
+                    t.isDynamic
+                    ? ext.uppercased() + L10n.text(" File")
+                    : (t.localizedDescription ?? ext.uppercased() + L10n.text(" File"))
+            }
         }
         return Entry(id: .type(t.identifier), group: group, title: title, tags: tags)
     }
@@ -68,22 +106,25 @@ enum TypeCatalog {
     ) -> [Entry] {
         var rows = [Entry]()
         var positions = [Target: Int]()
-        let explicit = Set(extra + Group.other.examples.components(separatedBy: " "))
         var seen = Set<String>()
         for group in Group.allCases where group != .links {
-            let names =
-                group.examples.components(separatedBy: " ")
-                + (group == .other ? extra + discovered.extensions.sorted() : [])
-            for ext in names where (!quick || popular.contains(ext)) && seen.insert(ext).inserted {
-                let types = UTType.types(tag: ext, tagClass: .filenameExtension, conformingTo: nil)
-                for t in types where allowed(t) {
-                    if t.isDynamic && group == .other && !explicit.contains(ext) { continue }
+            var names = group.examples.components(separatedBy: " ")
+            if group == .other && !quick { names += extra + discovered.extensions.sorted() }
+            // A secondary tag may resolve to a different file type than the primary tag.
+            var index = 0
+            while index < names.count {
+                let ext = names[index]
+                index += 1
+                guard !quick || popular.contains(ext), seen.insert(ext).inserted else { continue }
+                for t in fileTypes(for: ext) {
                     let id = Target.type(t.identifier)
                     if let i = positions[id] {
                         if !rows[i].tags.contains(ext) { rows[i].tags.append(ext) }
                     } else {
                         positions[id] = rows.count
-                        rows.append(file(t, ext: ext, fallback: group))
+                        let row = file(t, ext: ext, fallback: group)
+                        rows.append(row)
+                        if !quick { names.append(contentsOf: row.tags.dropFirst()) }
                     }
                 }
             }

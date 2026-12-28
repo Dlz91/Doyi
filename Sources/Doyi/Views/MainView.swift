@@ -128,10 +128,12 @@ final class MainView: NSView, NSSearchFieldDelegate {
             other = nil
             files.update(entries: rows, selection: model.selection)
             empty.isHidden = !rows.isEmpty
-            empty.stringValue =
-                model.loading
-                ? L10n.text("Loading…")
-                : (searchMode ? L10n.text("No matches") : L10n.text("No types. Use + to add one."))
+            if rows.isEmpty {
+                empty.stringValue =
+                    model.loading
+                    ? L10n.text("Loading…")
+                    : (searchMode ? model.noMatchesMessage : L10n.text("No types. Use + to add one."))
+            }
             var batch = count > 1
             if page == .category(.links) && !searchMode {
                 let displayed = count == 0 ? rows : rows.filter { model.selection.contains($0.id) }

@@ -104,6 +104,11 @@ final class ChangeSheet: NSWindow, NSSearchFieldDelegate {
             heading.stringValue = row.title
             let identifier = row.group == .links ? row.suffixes : row.suffixes + "   ·   " + row.id.raw
             note.stringValue = identifier + "\n" + L10n.text("Current app  ") + row.appName
+            let names = row.dotfileNames
+            if !names.isEmpty {
+                note.stringValue +=
+                    "\n" + L10n.text("For %@, use Get Info (⌘I) in Finder.", names.joined(separator: ", "))
+            }
         } else {
             heading.stringValue = L10n.text("Change %ld defaults", entries.count)
             note.stringValue = L10n.text("Sorted by coverage. Select an app to review individual changes.")
