@@ -7,6 +7,7 @@ final class AppearanceButton: NSButton {
     init(theme: Preferences.Theme, target: AnyObject, action: Selector) {
         self.theme = theme
         super.init(frame: .zero)
+        cell = AppearanceCell(textCell: "")
         self.target = target
         self.action = action
         title = theme.title
@@ -90,5 +91,14 @@ final class AppearanceButton: NSButton {
                 NSRect(x: x + 15, y: y + 1, width: i == 1 ? 19 : 26, height: 3), dark ? 0x636970 : 0xD6DEDE, radius: 1.5
             )
         }
+    }
+}
+
+// The standard radio cell only tracks its indicator and title. The preview fills the control.
+private final class AppearanceCell: NSButtonCell {
+    override func hitTest(for event: NSEvent, in cellFrame: NSRect, of controlView: NSView) -> NSCell.HitResult {
+        let point = controlView.convert(event.locationInWindow, from: nil)
+        guard cellFrame.contains(point) else { return [] }
+        return isEnabled ? [.contentArea, .trackableArea] : [.contentArea]
     }
 }
