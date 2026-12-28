@@ -1,0 +1,95 @@
+import Foundation
+import UniformTypeIdentifiers
+
+enum TypeCatalog {
+    static let popular = "pdf md txt docx xlsx pptx jpg png gif webp mp4 mkv mp3 zip json html".components(
+        separatedBy: " ")
+
+    static func normalize(_ input: String, scheme: Bool) -> String? {
+        var s = input.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        if scheme {
+            if s.hasSuffix("://") { s.removeLast(3) } else if s.hasSuffix(":") { s.removeLast() }
+            guard s.range(of: "^[a-z][a-z0-9+.-]{0,62}$", options: .regularExpression) != nil,
+                !["file", "data", "javascript", "about"].contains(s)
+            else { return nil }
+        } else {
+            if s.hasPrefix(".") { s.removeFirst() }
+            guard !s.isEmpty, s.count <= 40,
+                s.allSatisfy({ $0.isLetter || $0.isNumber || "-_+".contains($0) })
+            else { return nil }
+        }
+        return s
+    }
+
+    static func allowed(_ t: UTType) -> Bool {
+        !t.conforms(to: .directory) && !t.conforms(to: .application)
+            && ![
+                UTType.data, .item, .content, .text, .image, .movie, .audio, .archive, .executable, .folder, .directory,
+                .application, .applicationBundle, .bundle,
+            ].contains(t)
+    }
+
+    static func file(_ t: UTType, ext: String, fallback: Group = .other) -> Entry {
+        let group = Group.identify(t, fallback: fallback)
+        var tags = [ext]
+        for tag in t.tags[.filenameExtension] ?? [] {
+            if let s = normalize(tag, scheme: false), !tags.contains(s) { tags.append(s) }
+        }
+        let title: String
+        switch t.identifier {
+        case "org.openxmlformats.wordprocessingml.document": title = L10n.text("Word Document")
+        case "org.openxmlformats.spreadsheetml.sheet": title = L10n.text("Excel Workbook")
+        case "org.openxmlformats.presentationml.presentation": title = L10n.text("PowerPoint Presentation")
+        case "public.comma-separated-values-text": title = L10n.text("CSV Spreadsheet")
+        case "com.adobe.pdf": title = L10n.text("PDF Document")
+        case "public.plain-text": title = L10n.text("Plain Text")
+        case "public.jpeg": title = L10n.text("JPEG Image")
+        case "public.png": title = L10n.text("PNG Image")
+        case "net.daringfireball.markdown": title = L10n.text("Markdown Document")
+        default:
+            title =
+                t.isDynamic
+                ? ext.uppercased() + L10n.text(" File")
+                : (t.localizedDescription ?? ext.uppercased() + L10n.text(" File"))
+        }
+        return Entry(id: .type(t.identifier), group: group, title: title, tags: tags)
+    }
+
+    static func build(
+        extra: [String], schemes: [String], discovered: AppDeclarations = AppDeclarations(), quick: Bool = false
+    ) -> [Entry] {
+        var rows = [Entry]()
+        var positions = [Target: Int]()
+        let explicit = Set(extra + Group.other.examples.components(separatedBy: " "))
+        var seen = Set<String>()
+        for group in Group.allCases where group != .links {
+            let names =
+                group.examples.components(separatedBy: " ")
+                + (group == .other ? extra + discovered.extensions.sorted() : [])
+            for ext in names where (!quick || popular.contains(ext)) && seen.insert(ext).inserted {
+                let types = UTType.types(tag: ext, tagClass: .filenameExtension, conformingTo: nil)
+                for t in types where allowed(t) {
+                    if t.isDynamic && group == .other && !explicit.contains(ext) { continue }
+                    let id = Target.type(t.identifier)
+                    if let i = positions[id] {
+                        if !rows[i].tags.contains(ext) { rows[i].tags.append(ext) }
+                    } else {
+                        positions[id] = rows.count
+                        rows.append(file(t, ext: ext, fallback: group))
+                    }
+                }
+            }
+        }
+        var counts = [String: Int]()
+        for row in rows { for tag in row.tags { counts[tag, default: 0] += 1 } }
+        for i in rows.indices { rows[i].ambiguous = rows[i].tags.contains { counts[$0, default: 0] > 1 } }
+
+        if quick { return rows }
+        var found = Set<String>()
+        for raw in Group.links.examples.components(separatedBy: " ") + schemes + discovered.schemes.sorted() {
+            guard let scheme = normalize(raw, scheme: true), found.insert(scheme).inserted else { continue }
+            rows.append(Entry(id: .scheme(scheme), group: .links, title: SchemeCatalog.title(scheme), tags: []))
+        }
+        return rows
+    }
+}

@@ -1,0 +1,14 @@
+name: 功能建议 / Feature request
+description: 分享一个你想解决的使用场景。 / Describe a use case for Doyi.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景 / Use case
+      description: 你想完成什么操作？目前遇到了什么困难？ / What are you trying to do? What gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 期望的操作方式 / Suggested behavior

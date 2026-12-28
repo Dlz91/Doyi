@@ -1,0 +1,24 @@
+name: 问题反馈 / Bug report
+description: 描述遇到的问题和复现步骤。 / Tell us what went wrong.
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: 环境 / Environment
+      description: 得宜版本、macOS 版本和芯片 / Doyi version, macOS version and chip
+      placeholder: Doyi 1.0.0, macOS 15, Apple M2
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 请注明涉及的扩展名、协议和应用，隐去个人文件路径。 / Include the file type, scheme and app. Remove personal paths.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期与实际结果 / Expected and actual results
+    validations:
+      required: true
