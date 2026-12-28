@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/main.png" alt="Doyi’s Favorites view showing file types and their default apps" width="970">
+  <img src="docs/images/main-en.png" alt="Doyi’s Favorites view showing file types and their default apps" width="970">
 </p>
 
 ## Why
