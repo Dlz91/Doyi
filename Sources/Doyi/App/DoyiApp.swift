@@ -10,6 +10,7 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuIt
     private let menuBar = MenuBar()
     private var preferences = Preferences(defaults: .standard)
     private var settings: SettingsWindow?
+    private var dockObservation: NSKeyValueObservation?
     private var hasWindows: Bool { window != nil || settings != nil }
     private var menuToggle: NSMenuItem?
     private static let menuOnly = CommandLine.arguments.contains("--menu-only")
@@ -70,6 +71,25 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuIt
         }
     }
 
+    // Observe the effective appearance only while the Dock tile is visible.
+    private func showInDock() {
+        if NSApp.activationPolicy() != .regular { NSApp.setActivationPolicy(.regular) }
+        guard dockObservation == nil else { return }
+        dockObservation = NSApp.observe(\.effectiveAppearance, options: [.initial, .new]) { [weak self] _, _ in
+            Task { @MainActor in self?.updateDockIcon() }
+        }
+    }
+
+    private func updateDockIcon() {
+        guard hasWindows else { return }
+        let dark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        if dark, let url = Bundle.main.url(forResource: "DoyiDark", withExtension: "icns") {
+            NSApp.applicationIconImage = NSImage(contentsOf: url)
+        } else {
+            NSApp.applicationIconImage = nil
+        }
+    }
+
     private func createWindow() {
         idleTask?.cancel()
         let frame = NSRect(origin: .zero, size: Layout.windowSize)
@@ -112,7 +132,7 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuIt
             return
         default: break
         }
-        if NSApp.activationPolicy() != .regular { NSApp.setActivationPolicy(.regular) }
+        showInDock()
         if window == nil { createWindow() }
         guard let window, let mainView else { return }
         NSApp.activate()
@@ -185,6 +205,7 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuIt
         }
         guard !hasWindows, menuBar.isEnabled, !quitting else { return }
         menuModel = nil
+        dockObservation = nil
         NSApp.setActivationPolicy(.accessory)
         if menuBar.lightweight { enterLightweightMode() }
     }
@@ -261,7 +282,7 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuIt
     @objc private func openSettings() {
         guard !quitting, !isChanging else { return }
         idleTask?.cancel()
-        if NSApp.activationPolicy() != .regular { NSApp.setActivationPolicy(.regular) }
+        showInDock()
         if settings == nil {
             let panel = SettingsWindow(preferences: preferences)
             panel.delegate = self

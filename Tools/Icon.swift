@@ -1,8 +1,10 @@
 import AppKit
 
-// The proof includes a studio background. Use just the ivory face within the
-// standard macOS icon grid, with transparent corners and a fresh outer shadow.
-let artwork = try NSImage(data: Data(contentsOf: URL(fileURLWithPath: "Tools/Apricot.png")))!
+// Both proofs use the same grid, crop and shadow.
+let variant = CommandLine.arguments.dropFirst().first ?? ""
+let source = URL(fileURLWithPath: "Tools/Apricot\(variant).png")
+let output = URL(fileURLWithPath: ".build/Doyi\(variant).iconset")
+let artwork = try NSImage(data: Data(contentsOf: source))!
 artwork.size = NSSize(width: 1254, height: 1254)
 let face = NSRect(x: 126, y: 136, width: 1002, height: 1002)
 let frame = NSRect(x: 100, y: 100, width: 824, height: 824)
@@ -62,6 +64,6 @@ for points in [16, 32, 128, 256, 512] {
         NSGraphicsContext.restoreGraphicsState()
         let name = "icon_\(points)x\(points)" + (scale == 2 ? "@2x" : "") + ".png"
         try bitmap.representation(using: .png, properties: [:])!.write(
-            to: URL(fileURLWithPath: ".build/Doyi.iconset/" + name))
+            to: output.appendingPathComponent(name))
     }
 }

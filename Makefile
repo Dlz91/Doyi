@@ -20,12 +20,13 @@ $(CONTENTS)/MacOS/Doyi: $(addprefix .build/Doyi-,$(ARCHS))
 	mkdir -p $(CONTENTS)/MacOS
 	lipo -create $^ -output $@
 
-$(CONTENTS)/Resources/Doyi.icns: Tools/Icon.swift Tools/Apricot.png
-	mkdir -p $(CONTENTS)/Resources .build/Doyi.iconset
-	xcrun swift -module-cache-path .build/ModuleCache Tools/Icon.swift
-	iconutil -c icns .build/Doyi.iconset -o $@
+ICONS := $(CONTENTS)/Resources/Doyi.icns $(CONTENTS)/Resources/DoyiDark.icns
+$(ICONS): $(CONTENTS)/Resources/Doyi%.icns: Tools/Icon.swift Tools/Apricot%.png
+	mkdir -p $(CONTENTS)/Resources .build/Doyi$*.iconset
+	xcrun swift -module-cache-path .build/ModuleCache Tools/Icon.swift $*
+	iconutil -c icns .build/Doyi$*.iconset -o $@
 
-$(CONTENTS)/_CodeSignature/CodeResources: $(CONTENTS)/MacOS/Doyi $(CONTENTS)/Resources/Doyi.icns Tools/Info.plist $(STRINGS)
+$(CONTENTS)/_CodeSignature/CodeResources: $(CONTENTS)/MacOS/Doyi $(ICONS) Tools/Info.plist $(STRINGS)
 	plutil -lint Tools/Info.plist $(STRINGS)
 	cp Tools/Info.plist $(CONTENTS)/Info.plist
 	cp -R Tools/*.lproj $(RESOURCES)/*.lproj $(CONTENTS)/Resources/
