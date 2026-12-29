@@ -291,6 +291,10 @@
 "e.g. .md or mailto" = "e.g. .md or mailto";
 
 /* Experimental association removal */
+"Enable experimental features?" = "Enable experimental features?";
+"Enabling this option adds Remove and Clear Default to the shortcut menu. It does not change your default apps.\n\nClearing a default restarts Launch Services for your account and may briefly interrupt opening files. You can’t undo it from History." = "Enabling this option adds Remove and Clear Default to the shortcut menu. It does not change your default apps.\n\nClearing a default restarts Launch Services for your account and may briefly interrupt opening files. You can’t undo it from History.";
+"Enable" = "Enable";
+"Enable and Import" = "Enable and Import";
 "Experimental Features" = "Experimental Features";
 "Show Clear Default in the shortcut menu for custom file types." = "Show Clear Default in the shortcut menu for custom file types.";
 "Remove and Clear Default (Experimental)…" = "Remove and Clear Default (Experimental)…";

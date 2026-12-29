@@ -291,6 +291,10 @@
 "e.g. .md or mailto" = "例如 .md 或 mailto";
 
 /* Experimental association removal */
+"Enable experimental features?" = "开启实验性功能？";
+"Enabling this option adds Remove and Clear Default to the shortcut menu. It does not change your default apps.\n\nClearing a default restarts Launch Services for your account and may briefly interrupt opening files. You can’t undo it from History." = "开启后，右键菜单会显示「移除并解除系统关联」选项。仅开启此功能不会更改默认应用。\n\n解除关联会重启当前用户的启动服务，可能短暂影响文件打开。该操作无法通过「更改记录」撤销。";
+"Enable" = "开启";
+"Enable and Import" = "开启并导入";
 "Experimental Features" = "实验性功能";
 "Show Clear Default in the shortcut menu for custom file types." = "右键点击手动添加的文件类型时，显示「解除系统关联」选项。";
 "Remove and Clear Default (Experimental)…" = "移除并解除系统关联（实验性）…";

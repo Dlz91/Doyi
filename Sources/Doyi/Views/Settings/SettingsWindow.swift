@@ -221,11 +221,40 @@ final class SettingsWindow: NSWindow {
             refresh()
             return
         }
+        if sender === experiments {
+            if enabled && !preferences.experimentalFeatures { sender.state = .off }
+            confirmIfEnablingExperiments(enabled) { window in
+                var next = window.preferences
+                next.experimentalFeatures = enabled
+                window.onChange(next)
+            }
+            return
+        }
         var next = preferences
         if sender === menuSwitch { next.showInMenuBar = enabled }
         if sender === light { next.automaticLightweight = enabled }
-        if sender === experiments { next.experimentalFeatures = enabled }
         onChange(next)
+    }
+
+    private func confirmIfEnablingExperiments(
+        _ enabled: Bool, importing: Bool = false, perform: @escaping (SettingsWindow) -> Void
+    ) {
+        guard enabled, !preferences.experimentalFeatures else {
+            perform(self)
+            return
+        }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = L10n.text("Enable experimental features?")
+        alert.informativeText = L10n.text(
+            "Enabling this option adds Remove and Clear Default to the shortcut menu. It does not change your default apps.\n\nClearing a default restarts Launch Services for your account and may briefly interrupt opening files. You can’t undo it from History."
+        )
+        alert.addButton(withTitle: L10n.text("Cancel")).keyEquivalent = "\r"
+        alert.addButton(withTitle: importing ? L10n.text("Enable and Import") : L10n.text("Enable"))
+        alert.beginSheetModal(for: self) { [weak self] response in
+            guard response == .alertSecondButtonReturn, let self else { return }
+            perform(self)
+        }
     }
 
     @objc private func openLoginItems() { SMAppService.openSystemSettingsLoginItems() }
@@ -299,7 +328,7 @@ final class SettingsWindow: NSWindow {
         }
     }
 
-    private func reviewImport(_ plan: DoyiConfiguration.Import) {
+    func reviewImport(_ plan: DoyiConfiguration.Import) {
         let config = plan.configuration
         let alert = NSAlert()
         alert.messageText = L10n.text("Import configuration?")
@@ -335,12 +364,15 @@ final class SettingsWindow: NSWindow {
         alert.addButton(withTitle: L10n.text("Import"))
         alert.addButton(withTitle: L10n.text("Cancel")).keyEquivalent = "\u{1b}"
         alert.beginSheetModal(for: self) { [weak self] response in
-            guard response == .alertFirstButtonReturn, let self, let model = self.dataModel() else { return }
-            if prefs.state == .on {
-                self.onChange(config.preferences.applying(to: self.preferences))
+            guard response == .alertFirstButtonReturn, let self else { return }
+            let restore = prefs.state == .on
+            let enable = restore && config.preferences.experimentalFeatures == true
+            self.confirmIfEnablingExperiments(enable, importing: true) { window in
+                guard let model = window.dataModel() else { return }
+                if restore { window.onChange(config.preferences.applying(to: window.preferences)) }
+                model.merge(config)
+                if review.state == .on && !plan.changes.isEmpty { window.reviewDefaults(plan.changes) }
             }
-            model.merge(config)
-            if review.state == .on && !plan.changes.isEmpty { self.reviewDefaults(plan.changes) }
         }
     }
 
