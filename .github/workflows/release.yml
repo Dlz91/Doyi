@@ -52,8 +52,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           base="https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA"
+          version="${RELEASE_TAG#v}"
           gh release create "$RELEASE_TAG" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Doyi $RELEASE_TAG" --generate-notes \
+            --title "V$version" --generate-notes \
             --notes "macOS 14+ · Apple Silicon & Intel · Ad hoc signed, not notarized by Apple. [First launch]($base/README.md#first-launch) · [首次打开]($base/README.zh-CN.md#首次打开)" \
-            dist/*.dmg dist/*.zip dist/SHA256SUMS
+            dist/Doyi.dmg "dist/Doyi-$version.zip" dist/SHA256SUMS
