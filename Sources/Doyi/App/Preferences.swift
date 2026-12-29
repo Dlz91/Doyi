@@ -39,6 +39,11 @@ struct Preferences: Equatable, Codable, Sendable {
     var theme: Theme = .system
     var showInMenuBar = true
     var automaticLightweight = true
+    var experimentalFeatures = false
+
+    private enum CodingKeys: String, CodingKey {
+        case language, theme, showInMenuBar, automaticLightweight
+    }
 
     init() {}
 
@@ -46,6 +51,7 @@ struct Preferences: Equatable, Codable, Sendable {
         language = Language(rawValue: defaults.string(forKey: "language") ?? "") ?? .system
         theme = Theme(rawValue: defaults.string(forKey: "theme") ?? "") ?? .system
         showInMenuBar = defaults.object(forKey: "showInMenuBar") as? Bool ?? true
+        experimentalFeatures = defaults.bool(forKey: "experimentalFeatures")
         automaticLightweight = defaults.object(forKey: "automaticLightweight") as? Bool ?? true
     }
 
@@ -53,6 +59,7 @@ struct Preferences: Equatable, Codable, Sendable {
         defaults.set(language.rawValue, forKey: "language")
         defaults.set(theme.rawValue, forKey: "theme")
         defaults.set(showInMenuBar, forKey: "showInMenuBar")
+        defaults.set(experimentalFeatures, forKey: "experimentalFeatures")
         defaults.set(automaticLightweight, forKey: "automaticLightweight")
     }
 }

@@ -213,7 +213,7 @@
 "Replacement App" = "Replacement App";
 "Reset Doyi settings?" = "Reset Doyi settings?";
 "Reset Settings…" = "Reset Settings…";
-"Reset appearance, language and menu bar options. Keep login items, history, favorites and default apps." = "Reset appearance, language and menu bar options. Keep login items, history, favorites and default apps.";
+"Reset appearance, language and menu bar options and turn off experimental features. Keep login items, history, favorites and default apps." = "Reset appearance, language and menu bar options and turn off experimental features. Keep login items, history, favorites and default apps.";
 "Reset" = "Reset";
 "Restore %@ to %@…" = "Restore %@ to %@…";
 "Restore default app?" = "Restore default app?";
@@ -289,6 +289,8 @@
 "e.g. .md or mailto" = "e.g. .md or mailto";
 
 /* Experimental association removal */
+"Experimental Features" = "Experimental Features";
+"Show Clear Default in the shortcut menu for custom file types." = "Show Clear Default in the shortcut menu for custom file types.";
 "Remove and Clear Default (Experimental)…" = "Remove and Clear Default (Experimental)…";
 "There is no default app to clear." = "There is no default app to clear.";
 "Clear the default app for %@?" = "Clear the default app for %@?";

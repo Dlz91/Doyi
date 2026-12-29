@@ -16,7 +16,7 @@ extension AssociationRemoval {
 
     @MainActor
     func confirm(in window: NSWindow, model: AssociationModel) async {
-        guard window.attachedSheet == nil,
+        guard model.changes.experimentalFeatures, window.attachedSheet == nil,
             await confirmation().beginSheetModal(for: window) == .alertSecondButtonReturn,
             model.extra.contains(ext), let entry = model.rows.first(where: { $0.id == id }),
             Self.eligible(entry, manual: model.extra), sameApp(entry.app, app),

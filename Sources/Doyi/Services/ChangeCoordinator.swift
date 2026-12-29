@@ -31,11 +31,14 @@ final class ChangeCoordinator {
     private enum State { case idle, applying, stopping }
     private var state: State = .idle
     private let service: any HandlerService
+    private let defaults: UserDefaults
     let history: ChangeHistory
+    var experimentalFeatures: Bool { Preferences(defaults: defaults).experimentalFeatures }
     var isBusy: Bool { state != .idle }
 
     init(service: any HandlerService, defaults: UserDefaults) {
         self.service = service
+        self.defaults = defaults
         history = ChangeHistory(defaults: defaults)
     }
 
@@ -44,7 +47,7 @@ final class ChangeCoordinator {
     }
 
     func startRemoval(_ removal: AssociationRemoval) -> Task<RemovalResult, Never>? {
-        guard !isBusy, service is DefaultAppService else { return nil }
+        guard experimentalFeatures, !isBusy, service is DefaultAppService else { return nil }
         state = .applying
         return Task {
             defer { state = .idle }

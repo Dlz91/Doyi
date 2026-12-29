@@ -17,6 +17,7 @@ final class SettingsWindow: NSWindow {
     private let login = NSSwitch()
     private let menuSwitch = NSSwitch()
     private let light = NSSwitch()
+    private let experiments = NSSwitch()
     private let language = NSPopUpButton()
     private let history = label(13, .regular, .labelColor)
     private let detail = label(11, .regular, .secondaryLabelColor)
@@ -29,7 +30,7 @@ final class SettingsWindow: NSWindow {
     init(preferences: Preferences) {
         self.preferences = preferences
         super.init(
-            contentRect: NSRect(x: 0, y: 0, width: 472, height: 599),
+            contentRect: NSRect(x: 0, y: 0, width: 472, height: 655),
             styleMask: [.titled, .closable], backing: .buffered, defer: false)
         isReleasedWhenClosed = false
         titlebarAppearsTransparent = true
@@ -99,18 +100,24 @@ final class SettingsWindow: NSWindow {
         toggle(light, "leaf", "Automatic Lightweight Mode", 337)
         place(detail, 66, 348, 365, 18)
 
-        heading("Data", 392)
-        row("clock.arrow.circlepath", "History", 438, field: history)
+        toggle(experiments, "flask", "Experimental Features", 394)
+        let hint = label(11, .regular, .secondaryLabelColor)
+        hint.stringValue = L10n.text("Show Clear Default in the shortcut menu for custom file types.")
+        experiments.setAccessibilityHelp(hint.stringValue)
+        place(hint, 66, 405, 365, 18)
+
+        heading("Data", 448)
+        row("clock.arrow.circlepath", "History", 494, field: history)
         clear.title = L10n.text("Clear History…")
         clear.sizeToFit()
-        place(clear, 440 - clear.frame.width, 423, clear.frame.width, 30)
+        place(clear, 440 - clear.frame.width, 479, clear.frame.width, 30)
 
-        row("slider.horizontal.3", "Preferences", 479)
+        row("slider.horizontal.3", "Preferences", 535)
         let reset = NSButton(title: L10n.text("Reset Settings…"), target: self, action: #selector(confirmReset))
         reset.sizeToFit()
-        place(reset, 440 - reset.frame.width, 464, reset.frame.width, 30)
+        place(reset, 440 - reset.frame.width, 520, reset.frame.width, 30)
 
-        row("arrow.up.arrow.down", "Configuration", 520)
+        row("arrow.up.arrow.down", "Configuration", 576)
         exporting.title = L10n.text("Export…")
         importing.title = L10n.text("Import…")
         var edge: CGFloat = 440
@@ -119,17 +126,17 @@ final class SettingsWindow: NSWindow {
             button.action = #selector(transferConfiguration(_:))
             button.sizeToFit()
             edge -= button.frame.width
-            place(button, edge, 505, button.frame.width, 30)
+            place(button, edge, 561, button.frame.width, 30)
             edge -= 3
         }
         progress.style = .spinning
         progress.controlSize = .small
         progress.isDisplayedWhenStopped = false
-        place(progress, edge - 23, 512, 16, 16)
+        place(progress, edge - 23, 568, 16, 16)
 
         let version = label(12, .medium, .secondaryLabelColor)
         version.stringValue = "Doyi  " + Releases.installed
-        place(version, 26, 566, 125, 19)
+        place(version, 26, 622, 125, 19)
         let project = NSButton(title: "GitHub ↗", target: self, action: #selector(openProject))
         project.font = .systemFont(ofSize: 12)
         project.isBordered = false
@@ -141,8 +148,8 @@ final class SettingsWindow: NSWindow {
         check.sizeToFit()
         let checkWidth = max(check.frame.width, 88)
         let start = 446 - checkWidth
-        place(project, start - 82, 563, 64, 22)
-        place(check, start - 4, 563, checkWidth + 6, 22)
+        place(project, start - 82, 619, 64, 22)
+        place(check, start - 4, 619, checkWidth + 6, 22)
     }
 
     func update(_ value: Preferences) {
@@ -155,6 +162,7 @@ final class SettingsWindow: NSWindow {
         }
         language.selectItem(at: Preferences.Language.allCases.firstIndex(of: value.language)!)
         menuSwitch.state = value.showInMenuBar ? .on : .off
+        experiments.state = value.experimentalFeatures ? .on : .off
         light.isEnabled = value.showInMenuBar
         light.state = value.showInMenuBar && value.automaticLightweight ? .on : .off
         if !value.showInMenuBar {
@@ -216,6 +224,7 @@ final class SettingsWindow: NSWindow {
         var next = preferences
         if sender === menuSwitch { next.showInMenuBar = enabled }
         if sender === light { next.automaticLightweight = enabled }
+        if sender === experiments { next.experimentalFeatures = enabled }
         onChange(next)
     }
 
@@ -323,7 +332,11 @@ final class SettingsWindow: NSWindow {
         alert.addButton(withTitle: L10n.text("Cancel")).keyEquivalent = "\u{1b}"
         alert.beginSheetModal(for: self) { [weak self] response in
             guard response == .alertFirstButtonReturn, let self, let model = self.dataModel() else { return }
-            if prefs.state == .on { self.onChange(config.preferences) }
+            if prefs.state == .on {
+                var restored = config.preferences
+                restored.experimentalFeatures = self.preferences.experimentalFeatures
+                self.onChange(restored)
+            }
             model.merge(config)
             if review.state == .on && !plan.changes.isEmpty { self.reviewDefaults(plan.changes) }
         }
@@ -342,7 +355,7 @@ final class SettingsWindow: NSWindow {
     @objc private func confirmReset() {
         confirm(
             "Reset Doyi settings?",
-            "Reset appearance, language and menu bar options. Keep login items, history, favorites and default apps.",
+            "Reset appearance, language and menu bar options and turn off experimental features. Keep login items, history, favorites and default apps.",
             "Reset"
         ) { [weak self] in
             self?.onChange(Preferences())
@@ -391,7 +404,7 @@ private final class SettingsBackground: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         let dark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-        for (top, height) in [(29, 161), (233, 140), (417, 124)] {
+        for (top, height) in [(29, 161), (233, 196), (473, 124)] {
             let rect = NSRect(x: 22, y: CGFloat(top), width: bounds.width - 44, height: CGFloat(height))
             let card = NSBezierPath(roundedRect: rect, xRadius: 12, yRadius: 12)
             NSColor.white.withAlphaComponent(dark ? 0.055 : 0.75).setFill()
@@ -400,7 +413,7 @@ private final class SettingsBackground: NSView {
             card.stroke()
         }
         NSColor.separatorColor.withAlphaComponent(0.12).setFill()
-        for y in [146, 274, 315, 458, 499] {
+        for y in [146, 274, 315, 373, 514, 555] {
             NSRect(x: 38, y: CGFloat(y), width: bounds.width - 76, height: 0.5).fill()
         }
     }

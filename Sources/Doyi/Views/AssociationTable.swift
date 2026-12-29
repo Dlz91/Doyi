@@ -256,7 +256,9 @@ final class AssociationTable: NSTableView, NSTableViewDelegate, NSTableViewDataS
                 remove.representedObject = (name, scheme)
                 remove.toolTip = L10n.text("Only removes the manual entry. Default apps stay the same.")
             }
-            if !names.isEmpty, AssociationRemoval.eligible(items[i], manual: model.extra) {
+            if !names.isEmpty, model.changes.experimentalFeatures,
+                AssociationRemoval.eligible(items[i], manual: model.extra)
+            {
                 let entry = items[i]
                 let item = menu.addItem(
                     withTitle: L10n.text("Remove and Clear Default (Experimental)…"),
