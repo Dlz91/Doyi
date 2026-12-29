@@ -10,6 +10,15 @@ final class AssociationTable: NSTableView, NSTableViewDelegate, NSTableViewDataS
     private var items: [Entry] = []
     private var syncing = false
     private var schemesOnly = false
+    private var customExtensions = Set<String>()
+    private var customSchemes = Set<String>()
+
+    private func customNames(_ entry: Entry) -> [String] {
+        if entry.group == .links {
+            return entry.members.map(\.id.raw).filter(customSchemes.contains)
+        }
+        return entry.tags.filter(customExtensions.contains)
+    }
     private let all = SelectionButton(title: L10n.text("All"))
 
     init(model: AssociationModel) {
@@ -70,7 +79,11 @@ final class AssociationTable: NSTableView, NSTableViewDelegate, NSTableViewDataS
             tableColumns[2].title = showSchemes ? L10n.text("Scheme") : L10n.text("Extension / Scheme")
             headerView?.needsDisplay = true
         }
-        if layoutChanged || source != entries {
+        let extensions = Set(model.extra)
+        let schemes = Set(model.schemes)
+        if layoutChanged || source != entries || customExtensions != extensions || customSchemes != schemes {
+            customExtensions = extensions
+            customSchemes = schemes
             let changed = !source.elementsEqual(entries, by: { $0.id == $1.id })
             source = entries
             order()
@@ -188,7 +201,7 @@ final class AssociationTable: NSTableView, NSTableViewDelegate, NSTableViewDataS
             view = check
         case .title:
             let title = existing as? TitleCell ?? TitleCell()
-            title.configure(item)
+            title.configure(item, custom: customNames(item))
             view = title
         case .suffix:
             let tags = existing as? SuffixCell ?? SuffixCell()
@@ -231,8 +244,25 @@ final class AssociationTable: NSTableView, NSTableViewDelegate, NSTableViewDataS
                 model.favorite(items[i]) ? L10n.text("Remove from Favorites") : L10n.text("Add to Favorites"),
                 #selector(favorite))
             action(L10n.text("Copy Identifier"), #selector(copyID))
+            let names = customNames(items[i])
+            if !names.isEmpty { menu.addItem(.separator()) }
+            let scheme = items[i].group == .links
+            for name in names {
+                let label = scheme ? name + ":" : "." + name
+                let remove = menu.addItem(
+                    withTitle: L10n.text("Remove %@ from Doyi", label), action: #selector(removeCustom(_:)),
+                    keyEquivalent: "")
+                remove.target = self
+                remove.representedObject = (name, scheme)
+                remove.toolTip = L10n.text("Only removes the manual entry. Default apps stay the same.")
+            }
         }
         return menu
+    }
+
+    @objc private func removeCustom(_ sender: NSMenuItem) {
+        guard let (name, scheme) = sender.representedObject as? (String, Bool) else { return }
+        model.removeCustom(name, scheme: scheme)
     }
 
     @objc private func favorite() {

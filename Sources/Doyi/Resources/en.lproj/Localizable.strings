@@ -135,6 +135,9 @@
 "Launch at Login" = "Launch at Login";
 "Light" = "Light";
 "Loading…" = "Loading…";
+"Manually added · %@" = "Manually added · %@";
+"Only removes the manual entry. Default apps stay the same." = "Only removes the manual entry. Default apps stay the same.";
+"Remove %@ from Doyi" = "Remove %@ from Doyi";
 "macOS may ask you to confirm each change." = "macOS may ask you to confirm each change.";
 "MP3 Audio" = "MP3 Audio";
 "MPEG-4 Audio" = "MPEG-4 Audio";

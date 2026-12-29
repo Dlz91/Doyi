@@ -98,9 +98,10 @@ final class TitleCell: NSView {
     private var artwork: NSImage?
     private var name = ""
     private var detail = ""
+    private var badge = ""
     override var isFlipped: Bool { true }
 
-    func configure(_ item: Entry) {
+    func configure(_ item: Entry, custom: [String]) {
         artwork = TypeIcon.image(item)
         name = item.title
         if !item.ambiguous, !item.dotfileNames.isEmpty {
@@ -108,7 +109,13 @@ final class TitleCell: NSView {
         } else {
             detail = item.ambiguous ? item.id.raw : ""
         }
-        toolTip = item.title + "  ·  " + (item.group == .links ? item.suffixes : item.id.raw)
+        badge = custom.isEmpty ? "" : L10n.text("Custom")
+        var hint = item.title + "  ·  " + (item.group == .links ? item.suffixes : item.id.raw)
+        if !custom.isEmpty {
+            let names = custom.map { item.group == .links ? $0 + ":" : "." + $0 }
+            hint += "\n" + L10n.text("Manually added · %@", names.joined(separator: ", "))
+        }
+        toolTip = hint
         setAccessibilityElement(true)
         setAccessibilityRole(.staticText)
         setAccessibilityLabel(toolTip)
@@ -122,8 +129,24 @@ final class TitleCell: NSView {
             operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
         let x: CGFloat = 43
         let width = max(0, bounds.width - x - 8)
-        drawLabel(
-            name, NSRect(x: x, y: y - (detail.isEmpty ? 9 : 17), width: width, height: 19), size: 13.3, weight: .medium)
+        let top = y - (detail.isEmpty ? 9 : 17)
+        var titleWidth = width
+        if !badge.isEmpty {
+            let font = NSFont.systemFont(ofSize: 10, weight: .medium)
+            let size = (badge as NSString).size(withAttributes: [.font: font])
+            let badgeWidth = ceil(size.width) + 12
+            let natural = (name as NSString).size(withAttributes: [
+                .font: NSFont.systemFont(ofSize: 13.3, weight: .medium)
+            ])
+            titleWidth = max(0, min(ceil(natural.width) + 1, width - badgeWidth - 6))
+            let rect = NSRect(x: x + titleWidth + 6, y: top + 1, width: badgeWidth, height: 16)
+            NSColor.leaf.withAlphaComponent(0.11).setFill()
+            NSBezierPath(roundedRect: rect, xRadius: 5, yRadius: 5).fill()
+            (badge as NSString).draw(
+                at: NSPoint(x: rect.minX + 6, y: rect.midY - size.height / 2),
+                withAttributes: [.font: font, .foregroundColor: NSColor.leaf])
+        }
+        drawLabel(name, NSRect(x: x, y: top, width: titleWidth, height: 19), size: 13.3, weight: .medium)
         if !detail.isEmpty {
             drawLabel(detail, NSRect(x: x, y: y + 1, width: width, height: 15), size: 10.8, color: .secondaryLabelColor)
         }

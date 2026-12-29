@@ -31,6 +31,7 @@ final class AssociationModel {
     let changes: ChangeCoordinator
     var history: [Batch] { changes.history.batches }
     private var favorites: [String]?
+    private var removedPins = Set<String>()
     private(set) var extra: [String]
     private(set) var schemes: [String]
     private var quickIndex = false
@@ -214,6 +215,15 @@ final class AssociationModel {
             if favorites == nil {
                 favorites = Self.initialFavorites(in: result)
             }
+            if !quick && !removedPins.isEmpty {
+                // A built-in type or another alias may still provide the same favorite.
+                removedPins.subtract(result.map { $0.id.key })
+                if !removedPins.isEmpty {
+                    favorites?.removeAll { removedPins.contains($0) }
+                    defaults.set(favorites, forKey: "favorites")
+                }
+                removedPins.removeAll()
+            }
             expanding = false
             rows = result
             selection.formIntersection(Set(visible.map(\.id)))
@@ -238,6 +248,22 @@ final class AssociationModel {
         selectedApp = nil
         refresh()
         query = scheme ? s + ":" : "." + s
+    }
+
+    func removeCustom(_ value: String, scheme: Bool) {
+        if scheme {
+            guard schemes.contains(value) else { return }
+            schemes.removeAll { $0 == value }
+            defaults.set(schemes, forKey: "schemes")
+        } else {
+            guard extra.contains(value) else { return }
+            extra.removeAll { $0 == value }
+            defaults.set(extra, forKey: "extensions")
+        }
+        for row in favoriteEntries where scheme ? row.id == .scheme(value) : row.tags.contains(value) {
+            removedPins.insert(row.id.key)
+        }
+        refresh()
     }
 
     func inspect(_ url: URL) {

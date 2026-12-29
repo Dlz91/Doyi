@@ -135,6 +135,9 @@
 "Launch at Login" = "登录时启动";
 "Light" = "浅色";
 "Loading…" = "正在读取…";
+"Manually added · %@" = "手动添加 · %@";
+"Only removes the manual entry. Default apps stay the same." = "仅移除手动记录，不更改系统默认应用。";
+"Remove %@ from Doyi" = "从得宜移除 %@";
 "macOS may ask you to confirm each change." = "macOS 可能会逐项请求确认。";
 "MP3 Audio" = "MP3 音频";
 "MPEG-4 Audio" = "MPEG-4 音频";
