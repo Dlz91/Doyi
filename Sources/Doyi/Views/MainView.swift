@@ -18,6 +18,7 @@ final class MainView: NSView, NSSearchFieldDelegate {
     private lazy var back = iconAction("chevron.left", L10n.text("Back"), self, #selector(goBack))
     private lazy var reload = iconAction("arrow.clockwise", L10n.text("Refresh  ⌘R"), self, #selector(refresh))
     private lazy var plus = iconAction("plus", L10n.text("Add Type  ⌘N"), self, #selector(add))
+    private lazy var addFromSearch = NSButton(title: L10n.text("Add Type…"), target: self, action: #selector(add))
     private lazy var star = iconAction("star", L10n.text("Toggle Favorite"), self, #selector(toggleStar))
     private lazy var clear = NSButton(title: L10n.text("Clear"), target: self, action: #selector(clearSelection))
     private lazy var change = NSButton(title: L10n.text("Change All…"), target: self, action: #selector(edit))
@@ -38,12 +39,20 @@ final class MainView: NSView, NSSearchFieldDelegate {
         hint.stringValue = L10n.text("Drop a file to inspect")
         hint.alignment = .right
         empty.alignment = .center
+        addFromSearch.image = symbol("plus", size: 12)
+        addFromSearch.imagePosition = .imageLeading
+        addFromSearch.bezelColor = .leaf
+        addFromSearch.isHidden = true
+        addFromSearch.sizeToFit()
         clear.isBordered = false
         clear.keyEquivalent = "\u{1b}"
         change.keyEquivalent = "\r"
         change.bezelColor = .leaf
-        [sidebar, scroll, heading, search, collapse, reload, plus, back, status, hint, empty, star, clear, change]
-            .forEach(addSubview)
+        [
+            sidebar, scroll, heading, search, collapse, reload, plus, back, status, hint, empty, addFromSearch,
+            star, clear, change,
+        ]
+        .forEach(addSubview)
         registerForDraggedTypes([.fileURL])
     }
     required init?(coder: NSCoder) { nil }
@@ -77,9 +86,13 @@ final class MainView: NSView, NSSearchFieldDelegate {
     }
 
     private func render() {
+        let searchMode = model.searching
+        let rows = model.visible
+        let offerAdd = searchMode && !model.loading && rows.isEmpty
+        addFromSearch.isHidden = !offerAdd
         if let modal = model.modal, let window, window.attachedSheet == nil {
             switch modal {
-            case .add: presentAdd(in: window, model: model)
+            case .add: presentAdd(in: window, model: model, query: offerAdd ? model.query : "")
             default:
                 let dialog = ChangeSheet(model: model, modal: modal)
                 sheet = dialog
@@ -97,9 +110,7 @@ final class MainView: NSView, NSSearchFieldDelegate {
         if search.stringValue != model.query { search.stringValue = model.query }
         let page = model.page
         let app = model.selectedApp
-        let searchMode = model.searching
         let library = !searchMode && ((page == .apps && app == nil) || page == .history)
-        let rows = model.visible
         let count = model.selection.count
         sidebar.select(page)
         heading.stringValue = searchMode ? L10n.text("Search Results") : app.map(displayName) ?? page.title
@@ -178,7 +189,10 @@ final class MainView: NSView, NSSearchFieldDelegate {
         scroll.frame = NSRect(
             x: left, y: Layout.toolbarHeight, width: w - left, height: h - Layout.toolbarHeight - Layout.footerHeight)
         other?.frame = NSRect(x: left, y: Layout.toolbarHeight, width: w - left, height: h - Layout.toolbarHeight)
-        empty.frame = NSRect(x: left, y: h / 2, width: w - left, height: 30)
+        let emptyY = addFromSearch.isHidden ? h / 2 : scroll.frame.midY - 21
+        empty.frame = NSRect(x: left, y: emptyY, width: w - left, height: 22)
+        addFromSearch.setFrameOrigin(
+            NSPoint(x: (scroll.frame.midX - addFromSearch.frame.width / 2).rounded(), y: empty.frame.maxY + 10))
         status.frame = NSRect(x: left + 21, y: h - 32, width: min(265, w - left - 320), height: 20)
         hint.frame = NSRect(x: w - 253, y: h - 32, width: 232, height: 20)
         star.frame = NSRect(

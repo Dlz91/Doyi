@@ -164,15 +164,19 @@ private final class ItemCell: NSView {
     }
 }
 
-@MainActor func presentAdd(in window: NSWindow, model: AssociationModel) {
+@MainActor func presentAdd(in window: NSWindow, model: AssociationModel, query: String) {
     let alert = NSAlert()
     alert.messageText = L10n.text("Add Type")
     alert.informativeText = L10n.text("Inspect a default app without changing it.")
     let choice = NSSegmentedControl(
         labels: [L10n.text("Extension"), L10n.text("URL Scheme")],
         trackingMode: .selectOne, target: nil, action: nil)
-    choice.selectedSegment = 0
+    let term = query.trimmingCharacters(in: .whitespacesAndNewlines)
+    let preferScheme = model.page == .category(.links) && !term.isEmpty && TypeCatalog.extensionPrefix(term) == nil
+    let isScheme = preferScheme || term.hasSuffix(":") || term.hasSuffix("://")
+    choice.selectedSegment = isScheme ? 1 : 0
     let field = NSTextField()
+    field.stringValue = TypeCatalog.normalize(term, scheme: isScheme) ?? ""
     field.placeholderString = L10n.text("e.g. .md or mailto")
     let box = NSView(frame: NSRect(x: 0, y: 0, width: 300, height: 70))
     choice.frame = NSRect(x: 0, y: 38, width: 300, height: 28)
