@@ -94,7 +94,7 @@ struct AssociationRemoval: Sendable {
     }
 
     // Run off the main thread with the same exclusive writer as ordinary default changes.
-    func perform(in env: RemovalEnvironment) async -> RemovalResult {
+    func perform(in env: RemovalEnvironment, backupLimit: Int = Preferences.defaultBackupLimit) async -> RemovalResult {
         var backup: URL?
         var written = false
         do {
@@ -115,7 +115,7 @@ struct AssociationRemoval: Sendable {
             let plan = try await synchronizedPlan(in: env, file: file, bundleID: bundleID, process: originalProcess)
             let before = plan.remaining.map(env.current)
             do {
-                backup = try store.backup(plan.original)
+                backup = try store.backup(plan.original, keeping: backupLimit)
             } catch {
                 throw RemovalFailure.backup
             }

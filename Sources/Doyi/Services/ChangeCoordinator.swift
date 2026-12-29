@@ -47,12 +47,13 @@ final class ChangeCoordinator {
     }
 
     func startRemoval(_ removal: AssociationRemoval) -> Task<RemovalResult, Never>? {
-        guard experimentalFeatures, !isBusy, service is DefaultAppService else { return nil }
+        let preferences = Preferences(defaults: defaults)
+        guard preferences.experimentalFeatures, !isBusy, service is DefaultAppService else { return nil }
         state = .applying
         return Task {
             defer { state = .idle }
             return await Task.detached(priority: .userInitiated) {
-                await removal.perform(in: .live())
+                await removal.perform(in: .live(), backupLimit: preferences.backupLimit)
             }.value
         }
     }

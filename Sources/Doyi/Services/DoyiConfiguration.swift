@@ -24,8 +24,9 @@ struct DoyiConfiguration: Codable, Sendable {
         let theme: Preferences.Theme
         let showInMenuBar: Bool
         let automaticLightweight: Bool
-        // Earlier v1 exports omit this key. Only an explicit value should replace the local setting.
+        // Earlier v1 exports omit newer keys. Only an explicit value should replace the local setting.
         let experimentalFeatures: Bool?
+        let backupLimit: Int?
 
         init(_ preferences: Preferences) {
             language = preferences.language
@@ -33,6 +34,7 @@ struct DoyiConfiguration: Codable, Sendable {
             showInMenuBar = preferences.showInMenuBar
             automaticLightweight = preferences.automaticLightweight
             experimentalFeatures = preferences.experimentalFeatures
+            backupLimit = preferences.backupLimit
         }
 
         func applying(to current: Preferences) -> Preferences {
@@ -42,6 +44,7 @@ struct DoyiConfiguration: Codable, Sendable {
             restored.showInMenuBar = showInMenuBar
             restored.automaticLightweight = automaticLightweight
             if let experimentalFeatures { restored.experimentalFeatures = experimentalFeatures }
+            if let backupLimit, Preferences.backupLimits.contains(backupLimit) { restored.backupLimit = backupLimit }
             return restored
         }
     }

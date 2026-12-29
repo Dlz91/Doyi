@@ -77,7 +77,7 @@ struct HandlerStore: Sendable {
             backups: home.appendingPathComponent("Library/Application Support/Doyi/Backups"))
     }
 
-    func backup(_ data: Data) throws -> URL {
+    func backup(_ data: Data, keeping limit: Int) throws -> URL {
         let fm = FileManager.default
         guard backups.resolvingSymlinksInPath().path == backups.standardizedFileURL.path else {
             throw RemovalFailure.unsafe
@@ -91,7 +91,47 @@ struct HandlerStore: Sendable {
         try handle.synchronize()
         try handle.close()
         guard try Data(contentsOf: url) == data else { throw RemovalFailure.unsafe }
+        pruneBackups(keeping: limit, newest: folder)
         return url
+    }
+
+    // Only rotate Doyi's own single-file backups. A cleanup failure must not invalidate a verified backup.
+    private func pruneBackups(keeping limit: Int, newest: URL) {
+        let fm = FileManager.default
+        guard Preferences.backupLimits.contains(limit),
+            let names = try? fm.contentsOfDirectory(atPath: backups.path), names.count > limit
+        else { return }
+
+        let filename = file.lastPathComponent
+        var previous: [(folder: URL, created: Date)] = []
+        for name in names where name != newest.lastPathComponent {
+            guard name.hasPrefix("association-"),
+                let id = UUID(uuidString: String(name.dropFirst("association-".count))),
+                name == "association-" + id.uuidString
+            else { continue }
+            let folder = backups.appendingPathComponent(name, isDirectory: true)
+            let snapshot = folder.appendingPathComponent(filename)
+            guard let dir = try? fm.attributesOfItem(atPath: folder.path),
+                dir[.type] as? FileAttributeType == .typeDirectory,
+                dir[.ownerAccountID] as? UInt32 == getuid(),
+                (try? fm.contentsOfDirectory(atPath: folder.path)) == [filename],
+                let info = try? fm.attributesOfItem(atPath: snapshot.path),
+                info[.type] as? FileAttributeType == .typeRegular,
+                info[.ownerAccountID] as? UInt32 == getuid(),
+                info[.referenceCount] as? Int == 1,
+                let created = info[.creationDate] as? Date
+            else { continue }
+            previous.append((folder, created))
+        }
+
+        previous.sort { $0.created > $1.created }
+        for item in previous.dropFirst(limit - 1) {
+            let fd = open(item.folder.path, O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+            guard fd >= 0 else { continue }
+            defer { close(fd) }
+            // Never recursively delete a directory, even if its contents change during cleanup.
+            if unlinkat(fd, filename, 0) == 0 { rmdir(item.folder.path) }
+        }
     }
 
     func replace(_ expected: Data, with replacement: Data) throws {

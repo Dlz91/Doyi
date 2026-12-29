@@ -18,6 +18,9 @@ final class SettingsWindow: NSWindow {
     private let menuSwitch = NSSwitch()
     private let light = NSSwitch()
     private let experiments = NSSwitch()
+    private let decreaseBackups = NSButton()
+    private let increaseBackups = NSButton()
+    private let backupCount = label(13, .regular, .labelColor)
     private let language = NSPopUpButton()
     private let history = label(13, .regular, .labelColor)
     private let detail = label(11, .regular, .secondaryLabelColor)
@@ -27,10 +30,14 @@ final class SettingsWindow: NSWindow {
     private lazy var check = NSButton(title: "", target: self, action: #selector(checkUpdates))
     private var checkTask: Task<Void, Never>?
 
+    private static func backupHeight(for preferences: Preferences) -> CGFloat {
+        preferences.experimentalFeatures ? 41 : 0
+    }
+
     init(preferences: Preferences) {
         self.preferences = preferences
         super.init(
-            contentRect: NSRect(x: 0, y: 0, width: 472, height: 655),
+            contentRect: NSRect(x: 0, y: 0, width: 472, height: 647 + Self.backupHeight(for: preferences)),
             styleMask: [.titled, .closable], backing: .buffered, defer: false)
         isReleasedWhenClosed = false
         titlebarAppearsTransparent = true
@@ -43,6 +50,7 @@ final class SettingsWindow: NSWindow {
     private func buildContent() {
         title = L10n.text("Settings")
         let view = SettingsBackground(frame: contentView!.bounds)
+        view.backupHeight = Self.backupHeight(for: preferences)
         contentView = view
 
         func place(_ item: NSView, _ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) {
@@ -106,18 +114,43 @@ final class SettingsWindow: NSWindow {
         experiments.setAccessibilityHelp(hint.stringValue)
         place(hint, 66, 405, 365, 18)
 
-        heading("Data", 448)
-        row("clock.arrow.circlepath", "History", 494, field: history)
+        if preferences.experimentalFeatures {
+            let title = label(13, .regular, .labelColor)
+            title.stringValue = L10n.text("Association Backups")
+            place(title, 66, 441, 180, 19)
+            backupCount.alignment = .right
+            backupCount.toolTip = L10n.text("Older copies are removed after the next association backup is verified.")
+            place(backupCount, 252, 441, 118, 19)
+
+            func backupButton(_ button: NSButton, _ image: String, _ hint: String, _ x: CGFloat) {
+                button.bezelStyle = .circular
+                button.controlSize = .small
+                button.image = symbol(image, size: 12)
+                button.imagePosition = .imageOnly
+                button.toolTip = L10n.text(hint)
+                button.setAccessibilityLabel(L10n.text(hint))
+                button.isContinuous = true
+                button.target = self
+                button.action = #selector(changeBackupLimit(_:))
+                place(button, x, 438, 24, 24)
+            }
+            backupButton(decreaseBackups, "minus", "Keep fewer backups", 380)
+            backupButton(increaseBackups, "plus", "Keep more backups", 410)
+        }
+
+        let dataTop = view.dataTop
+        heading("Data", dataTop - 25)
+        row("clock.arrow.circlepath", "History", dataTop + 21, field: history)
         clear.title = L10n.text("Clear History…")
         clear.sizeToFit()
-        place(clear, 440 - clear.frame.width, 479, clear.frame.width, 30)
+        place(clear, 440 - clear.frame.width, dataTop + 6, clear.frame.width, 30)
 
-        row("slider.horizontal.3", "Preferences", 535)
+        row("slider.horizontal.3", "Preferences", dataTop + 62)
         let reset = NSButton(title: L10n.text("Reset Settings…"), target: self, action: #selector(confirmReset))
         reset.sizeToFit()
-        place(reset, 440 - reset.frame.width, 520, reset.frame.width, 30)
+        place(reset, 440 - reset.frame.width, dataTop + 47, reset.frame.width, 30)
 
-        row("arrow.up.arrow.down", "Configuration", 576)
+        row("arrow.up.arrow.down", "Configuration", dataTop + 103)
         exporting.title = L10n.text("Export…")
         importing.title = L10n.text("Import…")
         var edge: CGFloat = 440
@@ -126,17 +159,17 @@ final class SettingsWindow: NSWindow {
             button.action = #selector(transferConfiguration(_:))
             button.sizeToFit()
             edge -= button.frame.width
-            place(button, edge, 561, button.frame.width, 30)
+            place(button, edge, dataTop + 88, button.frame.width, 30)
             edge -= 3
         }
         progress.style = .spinning
         progress.controlSize = .small
         progress.isDisplayedWhenStopped = false
-        place(progress, edge - 23, 568, 16, 16)
+        place(progress, edge - 23, dataTop + 95, 16, 16)
 
         let version = label(12, .medium, .secondaryLabelColor)
         version.stringValue = L10n.text("Doyi") + "  " + Releases.installed
-        place(version, 26, 622, 125, 19)
+        place(version, 26, dataTop + 141, 125, 19)
         let project = NSButton(title: "GitHub ↗", target: self, action: #selector(openProject))
         project.font = .systemFont(ofSize: 12)
         project.isBordered = false
@@ -148,14 +181,21 @@ final class SettingsWindow: NSWindow {
         check.sizeToFit()
         let checkWidth = max(check.frame.width, 88)
         let start = 446 - checkWidth
-        place(project, start - 82, 619, 64, 22)
-        place(check, start - 4, 619, checkWidth + 6, 22)
+        place(project, start - 82, dataTop + 138, 64, 22)
+        place(check, start - 4, dataTop + 138, checkWidth + 6, 22)
     }
 
     func update(_ value: Preferences) {
         let translated = value.language != preferences.language
+        let delta = Self.backupHeight(for: value) - Self.backupHeight(for: preferences)
         preferences = value
-        if translated { buildContent() }
+        if delta != 0 {
+            var resized = frame
+            resized.origin.y -= delta
+            resized.size.height += delta
+            setFrame(resized, display: false)
+        }
+        if translated || delta != 0 { buildContent() }
         for preview in previews {
             preview.state = value.theme == preview.theme ? .on : .off
             preview.needsDisplay = true
@@ -163,6 +203,9 @@ final class SettingsWindow: NSWindow {
         language.selectItem(at: Preferences.Language.allCases.firstIndex(of: value.language)!)
         menuSwitch.state = value.showInMenuBar ? .on : .off
         experiments.state = value.experimentalFeatures ? .on : .off
+        decreaseBackups.isEnabled = value.backupLimit > Preferences.backupLimits.lowerBound
+        increaseBackups.isEnabled = value.backupLimit < Preferences.backupLimits.upperBound
+        backupCount.stringValue = L10n.text("Keep last %ld", value.backupLimit)
         light.isEnabled = value.showInMenuBar
         light.state = value.showInMenuBar && value.automaticLightweight ? .on : .off
         if !value.showInMenuBar {
@@ -201,6 +244,13 @@ final class SettingsWindow: NSWindow {
     @objc private func pickLanguage() {
         var next = preferences
         next.language = Preferences.Language.allCases[language.indexOfSelectedItem]
+        onChange(next)
+    }
+
+    @objc private func changeBackupLimit(_ sender: NSButton) {
+        guard preferences.experimentalFeatures, sender.isEnabled else { return }
+        var next = preferences
+        next.backupLimit += sender === increaseBackups ? 1 : -1
         onChange(next)
     }
 
@@ -389,7 +439,7 @@ final class SettingsWindow: NSWindow {
     @objc private func confirmReset() {
         confirm(
             "Reset Doyi settings?",
-            "Reset appearance, language and menu bar options and turn off experimental features. Keep login items, history, favorites and default apps.",
+            "Reset preferences, including the backup limit, and turn off experimental features. Keep login items, history, favorites and default apps.",
             "Reset"
         ) { [weak self] in
             self?.onChange(Preferences())
@@ -434,12 +484,15 @@ final class SettingsWindow: NSWindow {
 }
 
 private final class SettingsBackground: NSView {
+    var backupHeight: CGFloat = 0
+    var dataTop: CGFloat { 473 + backupHeight }
     override var isFlipped: Bool { true }
 
     override func draw(_ dirtyRect: NSRect) {
         let dark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-        for (top, height) in [(29, 161), (233, 196), (473, 124)] {
-            let rect = NSRect(x: 22, y: CGFloat(top), width: bounds.width - 44, height: CGFloat(height))
+        let cards: [(CGFloat, CGFloat)] = [(29, 161), (233, 196 + backupHeight), (dataTop, 124)]
+        for (top, height) in cards {
+            let rect = NSRect(x: 22, y: top, width: bounds.width - 44, height: height)
             let card = NSBezierPath(roundedRect: rect, xRadius: 12, yRadius: 12)
             NSColor.white.withAlphaComponent(dark ? 0.055 : 0.75).setFill()
             card.fill()
@@ -447,8 +500,11 @@ private final class SettingsBackground: NSView {
             card.stroke()
         }
         NSColor.separatorColor.withAlphaComponent(0.12).setFill()
-        for y in [146, 274, 315, 373, 514, 555] {
-            NSRect(x: 38, y: CGFloat(y), width: bounds.width - 76, height: 0.5).fill()
+        if backupHeight > 0 {
+            NSRect(x: 66, y: 429, width: bounds.width - 104, height: 0.5).fill()
+        }
+        for y in [146, 274, 315, 373, dataTop + 41, dataTop + 82] {
+            NSRect(x: 38, y: y, width: bounds.width - 76, height: 0.5).fill()
         }
     }
 }

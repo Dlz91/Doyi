@@ -35,11 +35,15 @@ struct Preferences: Equatable, Sendable {
         }
     }
 
+    static let defaultBackupLimit = 5
+    static let backupLimits = 1...100
+
     var language: Language = .system
     var theme: Theme = .system
     var showInMenuBar = true
     var automaticLightweight = true
     var experimentalFeatures = false
+    var backupLimit = defaultBackupLimit
 
     init() {}
 
@@ -47,6 +51,8 @@ struct Preferences: Equatable, Sendable {
         language = Language(rawValue: defaults.string(forKey: "language") ?? "") ?? .system
         theme = Theme(rawValue: defaults.string(forKey: "theme") ?? "") ?? .system
         showInMenuBar = defaults.object(forKey: "showInMenuBar") as? Bool ?? true
+        let limit = defaults.integer(forKey: "backupLimit")
+        if Self.backupLimits.contains(limit) { backupLimit = limit }
         experimentalFeatures = defaults.bool(forKey: "experimentalFeatures")
         automaticLightweight = defaults.object(forKey: "automaticLightweight") as? Bool ?? true
     }
@@ -55,6 +61,7 @@ struct Preferences: Equatable, Sendable {
         defaults.set(language.rawValue, forKey: "language")
         defaults.set(theme.rawValue, forKey: "theme")
         defaults.set(showInMenuBar, forKey: "showInMenuBar")
+        defaults.set(backupLimit, forKey: "backupLimit")
         defaults.set(experimentalFeatures, forKey: "experimentalFeatures")
         defaults.set(automaticLightweight, forKey: "automaticLightweight")
     }

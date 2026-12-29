@@ -38,6 +38,11 @@
 "Audio Calls" = "语音通话";
 "Audio Sharing" = "音频共享";
 "Audio" = "音频";
+"Association Backups" = "系统关联备份";
+"Keep last %ld" = "保留最近 %ld 份";
+"Keep fewer backups" = "减少备份保留数量";
+"Keep more backups" = "增加备份保留数量";
+"Older copies are removed after the next association backup is verified." = "下一次系统关联备份校验成功后，将自动清理超出数量的旧备份。";
 "Automatic Lightweight Mode" = "自动轻量模式";
 "Back" = "返回";
 "Choose a different app that supports at least one of these types." = "请选择其他支持至少一种所列类型的应用。";
@@ -215,7 +220,7 @@
 "Replacement App" = "替换为";
 "Reset Doyi settings?" = "恢复得宜的默认设置？";
 "Reset Settings…" = "恢复默认设置…";
-"Reset appearance, language and menu bar options and turn off experimental features. Keep login items, history, favorites and default apps." = "重置外观、语言和菜单栏选项，并关闭实验性功能。登录项、更改记录、常用项目和默认应用保持不变。";
+"Reset preferences, including the backup limit, and turn off experimental features. Keep login items, history, favorites and default apps." = "恢复默认偏好设置和备份保留数量，并关闭实验性功能。登录项、更改记录、常用项目和默认应用保持不变。";
 "Reset" = "恢复默认设置";
 "Restore %@ to %@…" = "将 %@ 恢复为%@…";
 "Restore default app?" = "恢复默认应用？";

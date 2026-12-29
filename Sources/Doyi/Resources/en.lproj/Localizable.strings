@@ -38,6 +38,11 @@
 "Audio Calls" = "Audio Calls";
 "Audio Sharing" = "Audio Sharing";
 "Audio" = "Audio";
+"Association Backups" = "Association Backups";
+"Keep last %ld" = "Keep last %ld";
+"Keep fewer backups" = "Keep fewer backups";
+"Keep more backups" = "Keep more backups";
+"Older copies are removed after the next association backup is verified." = "Older copies are removed after the next association backup is verified.";
 "Automatic Lightweight Mode" = "Automatic Lightweight Mode";
 "Back" = "Back";
 "Choose a different app that supports at least one of these types." = "Choose a different app that supports at least one of these types.";
@@ -215,7 +220,7 @@
 "Replacement App" = "Replacement App";
 "Reset Doyi settings?" = "Reset Doyi settings?";
 "Reset Settings…" = "Reset Settings…";
-"Reset appearance, language and menu bar options and turn off experimental features. Keep login items, history, favorites and default apps." = "Reset appearance, language and menu bar options and turn off experimental features. Keep login items, history, favorites and default apps.";
+"Reset preferences, including the backup limit, and turn off experimental features. Keep login items, history, favorites and default apps." = "Reset preferences, including the backup limit, and turn off experimental features. Keep login items, history, favorites and default apps.";
 "Reset" = "Reset";
 "Restore %@ to %@…" = "Restore %@ to %@…";
 "Restore default app?" = "Restore default app?";
