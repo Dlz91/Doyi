@@ -392,12 +392,15 @@ final class SettingsWindow: NSWindow {
             lines.append(L10n.text("Skipped %ld associations with unavailable types or apps.", plan.skipped))
         }
         alert.informativeText = lines.joined(separator: "\n\n")
-        let restoreTitle =
-            switch config.preferences.experimentalFeatures {
-            case true: L10n.text("Restore settings and enable experimental features")
-            case false: L10n.text("Restore settings and disable experimental features")
-            case nil: L10n.text("Restore appearance, language and menu bar options")
-            }
+        let restoreTitle: String
+        if let enabled = config.preferences.experimentalFeatures {
+            restoreTitle =
+                enabled
+                ? L10n.text("Restore settings and enable experimental features")
+                : L10n.text("Restore settings and disable experimental features")
+        } else {
+            restoreTitle = L10n.text("Restore appearance, language and menu bar options")
+        }
         let prefs = NSButton(checkboxWithTitle: restoreTitle, target: nil, action: nil)
         prefs.state = .on
         let review = NSButton(
