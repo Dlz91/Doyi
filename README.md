@@ -22,55 +22,39 @@ The Chinese name 得宜 (*dé yí*) draws on [各得其宜](https://ctext.org/te
 
 ## Install
 
-Download the DMG or ZIP from [GitHub Releases](https://github.com/Dlz91/Doyi/releases). Open the disk image or extract the archive, then drag `Doyi.app` to Applications. If a download is unavailable, [build from source](#build-from-source).
+Download [Doyi.dmg](https://github.com/Dlz91/Doyi/releases/latest/download/Doyi.dmg) or the [ZIP from Releases](https://github.com/Dlz91/Doyi/releases/latest). Open the disk image or extract the ZIP, then drag `Doyi.app` to Applications.
 
 ### First launch
 
-Doyi is ad hoc signed and **has not been notarized by Apple**. If macOS cannot verify the developer, proceed only if you trust the source and have checked the download. Stop if macOS reports damage or malware.
+Doyi is ad hoc signed and **has not been notarized by Apple**. Verify the download before opening it. Stop if macOS reports damage or malware.
 
-After attempting to open Doyi, go to **System Settings → Privacy & Security** and choose **Open Anyway** for Doyi. See [Apple’s instructions](https://support.apple.com/en-us/102445).
+If macOS can’t verify the developer, try opening Doyi once, then choose **Open Anyway** in **System Settings → Privacy & Security**. See [Apple’s instructions](https://support.apple.com/en-us/102445).
 
-Alternatively, the following command removes the download quarantine attribute from Doyi and its contents. Use it only for a trusted copy installed in Applications, then open Doyi again.
+Alternatively, for a verified copy in Applications, remove the quarantine attribute and reopen Doyi.
 
 ```sh
 xattr -dr com.apple.quarantine "/Applications/Doyi.app"
 ```
 
-## Build from source
+## Features
 
-Install Xcode or Command Line Tools with Swift 6 on macOS 14 or later. From the project root, run the following command.
+- **Batch changes** — Select multiple file types or URL schemes and review the changes before applying them.
+- **App replacement** — See what an app opens, review suggested replacements by type, and choose which defaults to switch.
+- **Custom types** — Add extensions and URL schemes directly from an empty search result. Removing an entry from Doyi keeps its macOS default.
+- **File inspection** — Drop a file into Doyi to compare the app that opens it with the default for its type.
+- **Menu bar** — Switch default apps for favorite types. Automatic Lightweight Mode frees up memory when you close the window.
+- **History** — Undo individual changes or a whole batch when a previous default exists.
+- **Configuration** — Import and export preferences, favorites, custom types and default app assignments as JSON. Changes to default apps require separate confirmation.
+- **Personalization** — Choose English or Simplified Chinese, switch between light and dark modes, and launch Doyi at login.
 
-```sh
-make run
-```
-
-To install the resulting app, quit Doyi with ⌘Q and move `Doyi.app` to Applications.
-
-## Change several defaults
-
-1. Open **Images** and select JPEG, PNG and WebP. Click **Change All…**.
-2. Choose Preview. Doyi ranks suggested apps by how many selected types they support.
-3. Review each change, uncheck any formats you want to keep, and click **Apply Changes**.
-
-Switching away from an app? Open **Applications** and select it to see all the file types and links it handles. **Select All** applies only to the current list, including filtered search results.
-
-macOS may ask for confirmation for each change. Doyi skips defaults that changed elsewhere before writing and checks each result afterward.
-
-## Everyday use
-
-- Drag a file into Doyi to compare the app that opens that file with the default for its type.
-- Open **URL Schemes** to manage links such as `https`, `mailto` and `ssh`. Related schemes with the same default app appear together. You can review each one separately.
-- Click the sparrow in the menu bar to switch defaults for the first 16 favorites. Right-click a type in the main window to add or remove it.
-- Open **History** to undo individual changes or a batch. Doyi keeps the last 50 batches locally. An item with no previous default cannot be restored automatically.
-
-### When you close the window
-
-Automatic Lightweight Mode is on by default. Close the window to release its resources and keep the menu bar icon. The View menu controls both settings. Quit with ⌘Q at any time outside an active change. Your defaults stay in place.
+> [!WARNING]
+> **Clear a default (experimental)** is off by default. For eligible custom extensions, Doyi backs up your associations before clearing the default and restarting Launch Services for your account. Opening files may be briefly interrupted. **You can’t undo this action from History.**
 
 ## Shortcuts
 
 | Shortcut | Action |
 | --- | --- |
+| ⌘, | Open Settings |
 | ⌘F | Search types, schemes and apps |
 | ⌘O | Inspect a file |
 | ⌘N | Add an extension or URL scheme |
@@ -82,12 +66,6 @@ Automatic Lightweight Mode is on by default. Close the window to release its res
 
 [![CI](https://github.com/Dlz91/Doyi/actions/workflows/ci.yml/badge.svg)](https://github.com/Dlz91/Doyi/actions/workflows/ci.yml)
 
-Doyi uses Swift 6, AppKit, `UTType` and `NSWorkspace`. It has no third-party runtime dependencies. Favorites and change history stay on your Mac.
-
-- `make build` builds an ad hoc signed universal app.
-- `make check` runs the automated checks with simulated writes.
-- `make check-system` also checks local associations and AppKit interactions. It never writes to your system defaults for file types or URL schemes.
-- `make lint` checks formatting. Use `make format` to apply it.
-- `make package` creates a DMG, ZIP and SHA-256 checksums in `dist/`.
+Doyi uses Swift 6 and AppKit with no third-party runtime dependencies. Install Xcode or Command Line Tools with Swift 6, then run `make run` from the project root to build and open the app. To install it, quit Doyi and move `Doyi.app` to Applications.
 
 [Contributing](CONTRIBUTING.md) · [Changelog](https://github.com/Dlz91/Doyi/releases) · [MIT License](LICENSE)
