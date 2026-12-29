@@ -11,10 +11,24 @@ enum L10n {
     // The background file catalog and the window can both request translations.
     private static let activeBundle = OSAllocatedUnfairLock(initialState: bundle)
 
+    // Preserve the original preference order for switching back to Follow System in this session.
+    private static let systemLanguages = UserDefaults.standard.stringArray(forKey: "AppleLanguages") ?? []
+
+    // AppKit reads the localized bundle name when the application starts. Keep this override process-local.
+    static func prepareForLaunch(_ language: Preferences.Language) {
+        guard language != .system else { return }
+        let defaults = UserDefaults.standard
+        var arguments = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
+        arguments["AppleLanguages"] = [language.rawValue] + systemLanguages.filter { $0 != language.rawValue }
+        defaults.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+    }
+
     static func use(_ language: Preferences.Language) {
-        let localized =
+        let code =
             language == .system
-            ? nil : bundle.path(forResource: language.rawValue, ofType: "lproj").flatMap(Bundle.init(path:))
+            ? Bundle.preferredLocalizations(from: bundle.localizations, forPreferences: systemLanguages).first
+            : language.rawValue
+        let localized = code.flatMap { bundle.path(forResource: $0, ofType: "lproj") }.flatMap(Bundle.init(path:))
         activeBundle.withLock { $0 = localized ?? bundle }
     }
 

@@ -8,7 +8,7 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuIt
     private var window: NSWindow?
     private var mainView: MainView? { window?.contentView as? MainView }
     private let menuBar = MenuBar()
-    private var preferences = Preferences(defaults: .standard)
+    private var preferences: Preferences
     private var settings: SettingsWindow?
     private var dockObservation: NSKeyValueObservation?
     private var hasWindows: Bool { window != nil || settings != nil }
@@ -21,7 +21,8 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuIt
     private var handingOff = false
     private var quitting = false
 
-    init(model: AssociationModel? = nil) {
+    init(model: AssociationModel? = nil, preferences: Preferences = Preferences(defaults: .standard)) {
+        self.preferences = preferences
         menuModel = model
         super.init()
     }
@@ -38,8 +39,10 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuIt
     }
 
     static func main() {
+        let preferences = Preferences(defaults: .standard)
+        L10n.prepareForLaunch(preferences.language)
         let app = NSApplication.shared
-        let delegate = DoyiApp()
+        let delegate = DoyiApp(preferences: preferences)
         app.setActivationPolicy(menuOnly ? .accessory : .regular)
         app.delegate = delegate
         withExtendedLifetime(delegate) { app.run() }
@@ -379,6 +382,10 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuIt
         return !quitting && !isChanging
     }
 
+    @objc private func showAbout() {
+        NSApp.orderFrontStandardAboutPanel(options: [.applicationName: L10n.text("Doyi")])
+    }
+
     private func configureMenu() {
         let main = NSMenu()
         func menu(_ name: String) -> NSMenu {
@@ -389,9 +396,7 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuIt
             return menu
         }
         let app = menu(L10n.text("Doyi"))
-        app.addItem(
-            withTitle: L10n.text("About Doyi"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
-            keyEquivalent: "")
+        app.addItem(withTitle: L10n.text("About Doyi"), action: #selector(showAbout), keyEquivalent: "").target = self
         app.addItem(.separator())
         app.addItem(withTitle: L10n.text("Settings…"), action: #selector(openSettings), keyEquivalent: ",").target =
             self
@@ -435,5 +440,7 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuIt
         lightToggle = light
         light.isEnabled = menuBar.isEnabled
         NSApp.mainMenu = main
+        // Installing the main menu resets its first title to the name from the app bundle.
+        main.items.first?.title = app.title
     }
 }

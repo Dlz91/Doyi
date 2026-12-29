@@ -135,7 +135,7 @@ final class SettingsWindow: NSWindow {
         place(progress, edge - 23, 568, 16, 16)
 
         let version = label(12, .medium, .secondaryLabelColor)
-        version.stringValue = "Doyi  " + Releases.installed
+        version.stringValue = L10n.text("Doyi") + "  " + Releases.installed
         place(version, 26, 622, 125, 19)
         let project = NSButton(title: "GitHub ↗", target: self, action: #selector(openProject))
         project.font = .systemFont(ofSize: 12)
