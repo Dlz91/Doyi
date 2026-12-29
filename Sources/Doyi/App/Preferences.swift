@@ -1,7 +1,7 @@
 import AppKit
 
-struct Preferences: Equatable {
-    enum Language: String, CaseIterable {
+struct Preferences: Equatable, Codable, Sendable {
+    enum Language: String, CaseIterable, Codable, Sendable {
         case system
         case chinese = "zh-Hans"
         case english = "en"
@@ -15,7 +15,7 @@ struct Preferences: Equatable {
         }
     }
 
-    enum Theme: String, CaseIterable {
+    enum Theme: String, CaseIterable, Codable, Sendable {
         case system, light, dark
 
         var title: String {

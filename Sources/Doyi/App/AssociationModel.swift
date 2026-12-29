@@ -266,6 +266,24 @@ final class AssociationModel {
         refresh()
     }
 
+    var favoriteKeys: [String] {
+        favorites ?? Self.initialFavorites(in: TypeCatalog.build(extra: [], schemes: [], quick: true))
+    }
+
+    func merge(_ configuration: DoyiConfiguration) {
+        func combined(_ current: [String], _ incoming: [String]) -> [String] {
+            var seen = Set(current)
+            return current + incoming.filter { seen.insert($0).inserted }
+        }
+        extra = combined(extra, configuration.extensions)
+        schemes = combined(schemes, configuration.schemes)
+        favorites = combined(favoriteKeys, configuration.favorites)
+        defaults.set(extra, forKey: "extensions")
+        defaults.set(schemes, forKey: "schemes")
+        defaults.set(favorites, forKey: "favorites")
+        refresh()
+    }
+
     func inspect(_ url: URL) {
         if url.isFileURL, !url.hasDirectoryPath, url.pathExtension.isEmpty, url.lastPathComponent.hasPrefix("."),
             (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) != true

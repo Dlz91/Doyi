@@ -41,6 +41,8 @@
 "Automatic Lightweight Mode" = "自动轻量模式";
 "Back" = "返回";
 "Choose a different app that supports at least one of these types." = "请选择其他支持至少一种所列类型的应用。";
+"Choose a supported JSON file exported by Doyi." = "请选择得宜导出的、版本兼容的 JSON 文件。";
+"Configuration" = "配置";
 "Confirm Replacement" = "确认替换";
 "CSV Spreadsheet" = "CSV 表格";
 "Calendar" = "日历订阅";
@@ -77,6 +79,7 @@
 "Dark" = "深色";
 "Data" = "数据";
 "Default Application" = "默认应用";
+"Default apps stay unchanged until you review and apply them separately." = "默认应用需单独预览并确认后才会更改。";
 "Default changed elsewhere, skipped" = "默认应用已变化，已跳过";
 "Developer" = "开发";
 "Dictionary Lookup" = "词典查询";
@@ -94,6 +97,7 @@
 "Enter a valid extension or scheme." = "请输入有效的文件扩展名或链接协议。";
 "Excel Workbook" = "Excel 工作簿";
 "Excluded" = "已排除";
+"Export…" = "导出…";
 "Extension / Scheme" = "扩展名 / 协议";
 "Extension" = "文件扩展名";
 "Extensions only" = "仅匹配扩展名";
@@ -120,11 +124,16 @@
 "History" = "更改记录";
 "IRC Chat" = "IRC 聊天";
 "Images" = "图片";
+"Import configuration?" = "导入配置？";
+"Import" = "导入";
+"Import…" = "导入…";
+"Includes preferences, favorites, custom types and default apps. Excludes history and login items." = "包含偏好设置、常用项、自定义类型和默认应用，不含变更记录和登录项。";
 "Inspect File" = "检查文件";
 "Inspect File…" = "检查文件…";
 "Inspect a default app without changing it." = "查看默认应用，不会更改系统设置。";
 "Inspect" = "检查";
 "Instant Messaging" = "即时信息";
+"Invalid configuration" = "配置文件无效";
 "JPEG Image" = "JPEG 图像";
 "JSON Document" = "JSON 文档";
 "Journal" = "手记";
@@ -136,8 +145,12 @@
 "Light" = "浅色";
 "Loading…" = "正在读取…";
 "Manually added · %@" = "手动添加 · %@";
+"Merge %ld custom types and %ld favorites with your current list." = "将 %ld 个自定义类型和 %ld 个常用项合并到当前列表。";
 "Only removes the manual entry. Default apps stay the same." = "仅移除手动记录，不更改系统默认应用。";
 "Remove %@ from Doyi" = "从得宜移除 %@";
+"Restore appearance, language and menu bar options" = "恢复外观、语言和菜单栏设置";
+"Review %ld default app changes" = "预览 %ld 项默认应用变更";
+"Skipped %ld associations with unavailable types or apps." = "已跳过 %ld 项关联，对应的类型或应用在本机不可用。";
 "macOS may ask you to confirm each change." = "macOS 可能会逐项请求确认。";
 "MP3 Audio" = "MP3 音频";
 "MPEG-4 Audio" = "MPEG-4 音频";

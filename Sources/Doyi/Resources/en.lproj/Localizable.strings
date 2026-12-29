@@ -41,6 +41,8 @@
 "Automatic Lightweight Mode" = "Automatic Lightweight Mode";
 "Back" = "Back";
 "Choose a different app that supports at least one of these types." = "Choose a different app that supports at least one of these types.";
+"Choose a supported JSON file exported by Doyi." = "Choose a supported JSON file exported by Doyi.";
+"Configuration" = "Configuration";
 "Confirm Replacement" = "Confirm Replacement";
 "CSV Spreadsheet" = "CSV Spreadsheet";
 "Calendar" = "Calendar";
@@ -77,6 +79,7 @@
 "Dark" = "Dark";
 "Data" = "Data";
 "Default Application" = "Default Application";
+"Default apps stay unchanged until you review and apply them separately." = "Default apps stay unchanged until you review and apply them separately.";
 "Default changed elsewhere, skipped" = "Default changed elsewhere, skipped";
 "Developer" = "Developer";
 "Dictionary Lookup" = "Dictionary Lookup";
@@ -94,6 +97,7 @@
 "Enter a valid extension or scheme." = "Enter a valid extension or scheme.";
 "Excel Workbook" = "Excel Workbook";
 "Excluded" = "Excluded";
+"Export…" = "Export…";
 "Extension / Scheme" = "Extension / Scheme";
 "Extension" = "Extension";
 "Extensions only" = "Extensions only";
@@ -120,11 +124,16 @@
 "History" = "History";
 "IRC Chat" = "IRC Chat";
 "Images" = "Images";
+"Import configuration?" = "Import configuration?";
+"Import" = "Import";
+"Import…" = "Import…";
+"Includes preferences, favorites, custom types and default apps. Excludes history and login items." = "Includes preferences, favorites, custom types and default apps. Excludes history and login items.";
 "Inspect File" = "Inspect File";
 "Inspect File…" = "Inspect File…";
 "Inspect a default app without changing it." = "Inspect a default app without changing it.";
 "Inspect" = "Inspect";
 "Instant Messaging" = "Instant Messaging";
+"Invalid configuration" = "Invalid configuration";
 "JPEG Image" = "JPEG Image";
 "JSON Document" = "JSON Document";
 "Journal" = "Journal";
@@ -136,8 +145,12 @@
 "Light" = "Light";
 "Loading…" = "Loading…";
 "Manually added · %@" = "Manually added · %@";
+"Merge %ld custom types and %ld favorites with your current list." = "Merge %ld custom types and %ld favorites with your current list.";
 "Only removes the manual entry. Default apps stay the same." = "Only removes the manual entry. Default apps stay the same.";
 "Remove %@ from Doyi" = "Remove %@ from Doyi";
+"Restore appearance, language and menu bar options" = "Restore appearance, language and menu bar options";
+"Review %ld default app changes" = "Review %ld default app changes";
+"Skipped %ld associations with unavailable types or apps." = "Skipped %ld associations with unavailable types or apps.";
 "macOS may ask you to confirm each change." = "macOS may ask you to confirm each change.";
 "MP3 Audio" = "MP3 Audio";
 "MPEG-4 Audio" = "MPEG-4 Audio";

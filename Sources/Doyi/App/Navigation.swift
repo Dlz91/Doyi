@@ -31,6 +31,7 @@ enum Modal: Identifiable {
     case inspect(FileInfo)
     case choose([Entry])
     case undo([Change])
+    case restoreDefaults([Change])
     var id: String {
         switch self {
         case .add: "add"
@@ -38,6 +39,7 @@ enum Modal: Identifiable {
         case .inspect: "inspect"
         case .choose: "choose"
         case .undo: "undo"
+        case .restoreDefaults: "restoreDefaults"
         }
     }
 }

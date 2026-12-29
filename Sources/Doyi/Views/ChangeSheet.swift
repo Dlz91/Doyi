@@ -6,6 +6,7 @@ final class ChangeSheet: NSWindow, NSSearchFieldDelegate {
     private var entries = [Entry]()
     private var info: FileInfo?
     private var undo = false
+    private var restoring = false
     private var replacement: ReplacementView?
     private var candidates = [Recommendation]()
     private var changes = [Change]()
@@ -40,6 +41,9 @@ final class ChangeSheet: NSWindow, NSSearchFieldDelegate {
         case .inspect(let file):
             info = file
             entries = [file.entry]
+        case .restoreDefaults(let items):
+            changes = items
+            restoring = true
         case .undo(let items):
             changes = items
             undo = true
@@ -72,7 +76,7 @@ final class ChangeSheet: NSWindow, NSSearchFieldDelegate {
         }
         if case .replace(let source) = modal {
             showReplacement(source, height: height)
-        } else if undo {
+        } else if undo || restoring {
             preview()
         } else {
             loadRecommendations()
@@ -223,7 +227,7 @@ final class ChangeSheet: NSWindow, NSSearchFieldDelegate {
         empty.isHidden = !changes.isEmpty
         empty.stringValue = L10n.text("Already set. No changes needed.")
         other.title = L10n.text("Back")
-        other.isHidden = undo || running || done
+        other.isHidden = undo || restoring || running || done
         applyButton.isHidden = running || done
         applyButton.title = undo ? L10n.text("Undo Changes") : L10n.text("Apply Changes")
         cancel.frame =

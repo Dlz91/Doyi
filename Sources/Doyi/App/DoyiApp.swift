@@ -193,7 +193,7 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuIt
     func windowWillClose(_ notification: Notification) {
         guard let closing = notification.object as? NSWindow else { return }
         if closing === settings {
-            settings?.cancelCheck()
+            settings?.cancelTasks()
             settings = nil
         } else if closing === window {
             mainView?.model.cancelLoad()
@@ -287,6 +287,15 @@ final class DoyiApp: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuIt
             let panel = SettingsWindow(preferences: preferences)
             panel.delegate = self
             panel.onChange = { [weak self] in self?.apply($0) }
+            panel.dataModel = { [weak self] in
+                guard let self, self.canEditData else { return nil }
+                return self.currentModel
+            }
+            panel.reviewDefaults = { [weak self] changes in
+                guard let self, self.canEditData else { return }
+                self.show(.open)
+                self.mainView?.model.modal = .restoreDefaults(changes)
+            }
             panel.historyCount = { [weak self] in self?.currentModel.history.count ?? 0 }
             panel.clearHistory = { [weak self] in
                 guard let self, self.canEditData else { return }

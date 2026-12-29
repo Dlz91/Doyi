@@ -1,10 +1,17 @@
 import AppKit
 import ServiceManagement
+import UniformTypeIdentifiers
 
 final class SettingsWindow: NSWindow {
     var onChange: (Preferences) -> Void = { _ in }
     var historyCount: () -> Int = { 0 }
     var clearHistory: () -> Void = {}
+    var dataModel: () -> AssociationModel? = { nil }
+    var reviewDefaults: ([Change]) -> Void = { _ in }
+    private let importing = NSButton(title: "", target: nil, action: nil)
+    private let exporting = NSButton(title: "", target: nil, action: nil)
+    private let progress = NSProgressIndicator()
+    private var transfer: Task<Void, Never>?
 
     private var preferences: Preferences
     private let login = NSSwitch()
@@ -22,7 +29,7 @@ final class SettingsWindow: NSWindow {
     init(preferences: Preferences) {
         self.preferences = preferences
         super.init(
-            contentRect: NSRect(x: 0, y: 0, width: 472, height: 558),
+            contentRect: NSRect(x: 0, y: 0, width: 472, height: 599),
             styleMask: [.titled, .closable], backing: .buffered, defer: false)
         isReleasedWhenClosed = false
         titlebarAppearsTransparent = true
@@ -103,9 +110,26 @@ final class SettingsWindow: NSWindow {
         reset.sizeToFit()
         place(reset, 440 - reset.frame.width, 464, reset.frame.width, 30)
 
+        row("arrow.up.arrow.down", "Configuration", 520)
+        exporting.title = L10n.text("Export…")
+        importing.title = L10n.text("Import…")
+        var edge: CGFloat = 440
+        for button in [exporting, importing] {
+            button.target = self
+            button.action = #selector(transferConfiguration(_:))
+            button.sizeToFit()
+            edge -= button.frame.width
+            place(button, edge, 505, button.frame.width, 30)
+            edge -= 3
+        }
+        progress.style = .spinning
+        progress.controlSize = .small
+        progress.isDisplayedWhenStopped = false
+        place(progress, edge - 23, 512, 16, 16)
+
         let version = label(12, .medium, .secondaryLabelColor)
         version.stringValue = "Doyi  " + Releases.installed
-        place(version, 26, 525, 125, 19)
+        place(version, 26, 566, 125, 19)
         let project = NSButton(title: "GitHub ↗", target: self, action: #selector(openProject))
         project.font = .systemFont(ofSize: 12)
         project.isBordered = false
@@ -117,8 +141,8 @@ final class SettingsWindow: NSWindow {
         check.sizeToFit()
         let checkWidth = max(check.frame.width, 88)
         let start = 446 - checkWidth
-        place(project, start - 82, 522, 64, 22)
-        place(check, start - 4, 522, checkWidth + 6, 22)
+        place(project, start - 82, 563, 64, 22)
+        place(check, start - 4, 563, checkWidth + 6, 22)
     }
 
     func update(_ value: Preferences) {
@@ -208,6 +232,103 @@ final class SettingsWindow: NSWindow {
         }
     }
 
+    @objc private func transferConfiguration(_ sender: NSButton) {
+        guard transfer == nil, dataModel() != nil else { return }
+        let reading = sender === importing
+        let panel: NSSavePanel
+        if reading {
+            let open = NSOpenPanel()
+            open.canChooseDirectories = false
+            open.allowsMultipleSelection = false
+            panel = open
+        } else {
+            panel = NSSavePanel()
+            panel.nameFieldStringValue = "Doyi.json"
+            panel.message = L10n.text(
+                "Includes preferences, favorites, custom types and default apps. Excludes history and login items.")
+        }
+        panel.allowedContentTypes = [.json]
+        panel.beginSheetModal(for: self) { [weak self] result in
+            guard result == .OK, let self, let url = panel.url, let model = self.dataModel() else { return }
+            self.startTransfer(url, reading: reading, model: model)
+        }
+    }
+
+    private func startTransfer(_ url: URL, reading: Bool, model: AssociationModel) {
+        importing.isEnabled = false
+        exporting.isEnabled = false
+        progress.startAnimation(nil)
+        let configuration = DoyiConfiguration(model: model, preferences: preferences)
+        let service = model.service
+        let job = Task.detached(priority: .userInitiated) { () throws -> DoyiConfiguration.Import? in
+            if reading { return try DoyiConfiguration.read(from: url, service: service) }
+            try configuration.export(to: url, service: service)
+            return nil
+        }
+        transfer = Task { [weak self] in
+            let result = await withTaskCancellationHandler {
+                await job.result
+            } onCancel: {
+                job.cancel()
+            }
+            guard let self, !Task.isCancelled else { return }
+            self.transfer = nil
+            self.progress.stopAnimation(nil)
+            self.importing.isEnabled = true
+            self.exporting.isEnabled = true
+            switch result {
+            case .success(let plan):
+                if let plan { self.reviewImport(plan) }
+            case .failure(let error):
+                let alert = NSAlert(error: error)
+                if reading && (error as? CocoaError)?.code == .fileReadCorruptFile {
+                    alert.messageText = L10n.text("Invalid configuration")
+                    alert.informativeText = L10n.text("Choose a supported JSON file exported by Doyi.")
+                }
+                await alert.beginSheetModal(for: self)
+            }
+        }
+    }
+
+    private func reviewImport(_ plan: DoyiConfiguration.Import) {
+        let config = plan.configuration
+        let alert = NSAlert()
+        alert.messageText = L10n.text("Import configuration?")
+        var lines = [
+            L10n.text(
+                "Merge %ld custom types and %ld favorites with your current list.",
+                config.extensions.count + config.schemes.count, config.favorites.count),
+            L10n.text("Default apps stay unchanged until you review and apply them separately."),
+        ]
+        if plan.skipped > 0 {
+            lines.append(L10n.text("Skipped %ld associations with unavailable types or apps.", plan.skipped))
+        }
+        alert.informativeText = lines.joined(separator: "\n\n")
+        let prefs = NSButton(
+            checkboxWithTitle: L10n.text("Restore appearance, language and menu bar options"),
+            target: nil, action: nil)
+        prefs.state = .on
+        let review = NSButton(
+            checkboxWithTitle: L10n.text("Review %ld default app changes", plan.changes.count),
+            target: nil, action: nil)
+        review.state = .off
+        review.isEnabled = !plan.changes.isEmpty
+        let stack = NSStackView(views: [prefs, review])
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 8
+        stack.frame.size = stack.fittingSize
+        alert.accessoryView = stack
+        alert.addButton(withTitle: L10n.text("Import"))
+        alert.addButton(withTitle: L10n.text("Cancel")).keyEquivalent = "\u{1b}"
+        alert.beginSheetModal(for: self) { [weak self] response in
+            guard response == .alertFirstButtonReturn, let self, let model = self.dataModel() else { return }
+            if prefs.state == .on { self.onChange(config.preferences) }
+            model.merge(config)
+            if review.state == .on && !plan.changes.isEmpty { self.reviewDefaults(plan.changes) }
+        }
+    }
+
     @objc private func confirmClear() {
         confirm(
             "Clear change history?", "You will lose the undo history. Your default apps will stay the same.",
@@ -230,7 +351,10 @@ final class SettingsWindow: NSWindow {
 
     @objc private func openProject() { NSWorkspace.shared.open(Releases.project) }
 
-    func cancelCheck() { checkTask?.cancel() }
+    func cancelTasks() {
+        checkTask?.cancel()
+        transfer?.cancel()
+    }
 
     @objc private func checkUpdates() {
         guard checkTask == nil else { return }
@@ -267,7 +391,7 @@ private final class SettingsBackground: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         let dark = effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
-        for (top, height) in [(29, 161), (233, 140), (417, 83)] {
+        for (top, height) in [(29, 161), (233, 140), (417, 124)] {
             let rect = NSRect(x: 22, y: CGFloat(top), width: bounds.width - 44, height: CGFloat(height))
             let card = NSBezierPath(roundedRect: rect, xRadius: 12, yRadius: 12)
             NSColor.white.withAlphaComponent(dark ? 0.055 : 0.75).setFill()
@@ -276,7 +400,7 @@ private final class SettingsBackground: NSView {
             card.stroke()
         }
         NSColor.separatorColor.withAlphaComponent(0.12).setFill()
-        for y in [146, 274, 315, 458] {
+        for y in [146, 274, 315, 458, 499] {
             NSRect(x: 38, y: CGFloat(y), width: bounds.width - 76, height: 0.5).fill()
         }
     }
