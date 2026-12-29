@@ -27,12 +27,14 @@ enum Page: Hashable {
 
 enum Modal: Identifiable {
     case add
+    case replace(ApplicationGroup)
     case inspect(FileInfo)
     case choose([Entry])
     case undo([Change])
     var id: String {
         switch self {
         case .add: "add"
+        case .replace: "replace"
         case .inspect: "inspect"
         case .choose: "choose"
         case .undo: "undo"

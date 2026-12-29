@@ -76,12 +76,13 @@ struct Recommendation: Identifiable, Sendable {
                 }
             }
         }
-        return apps.values.sorted {
-            if $0.supported.count == $1.supported.count {
-                return $0.name.localizedStandardCompare($1.name) == .orderedAscending
-            }
-            return $0.supported.count > $1.supported.count
-        }
+        return apps.values.sorted(by: byCoverage)
+    }
+
+    static func byCoverage(_ lhs: Self, _ rhs: Self) -> Bool {
+        if lhs.supported.count != rhs.supported.count { return lhs.supported.count > rhs.supported.count }
+        let order = lhs.name.localizedStandardCompare(rhs.name)
+        return order == .orderedSame ? lhs.id.path < rhs.id.path : order == .orderedAscending
     }
 
     func plan(_ entries: [Entry]) -> [Change] {

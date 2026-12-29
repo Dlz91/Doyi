@@ -6,6 +6,7 @@ final class ChangeSheet: NSWindow, NSSearchFieldDelegate {
     private var entries = [Entry]()
     private var info: FileInfo?
     private var undo = false
+    private var replacement: ReplacementView?
     private var candidates = [Recommendation]()
     private var changes = [Change]()
     private var excluded = Set<Target>()
@@ -30,8 +31,12 @@ final class ChangeSheet: NSWindow, NSSearchFieldDelegate {
 
     init(model: AssociationModel, modal: Modal) {
         self.model = model
+        var height: CGFloat = 490
         switch modal {
         case .choose(let selected): entries = selected
+        case .replace(let source):
+            entries = source.entries
+            height = min(490, 164 + 53 * CGFloat(max(3, entries.count)))
         case .inspect(let file):
             info = file
             entries = [file.entry]
@@ -41,13 +46,13 @@ final class ChangeSheet: NSWindow, NSSearchFieldDelegate {
         case .add: preconditionFailure("Add uses its own panel")
         }
         super.init(
-            contentRect: NSRect(x: 0, y: 0, width: 570, height: 490), styleMask: [.titled], backing: .buffered,
+            contentRect: NSRect(x: 0, y: 0, width: 570, height: height), styleMask: [.titled], backing: .buffered,
             defer: false)
         isReleasedWhenClosed = false
         titleVisibility = .hidden
         titlebarAppearsTransparent = true
-        heading.frame = NSRect(x: 23, y: 450, width: 524, height: 25)
-        note.frame = NSRect(x: 23, y: 378, width: 524, height: 66)
+        heading.frame = NSRect(x: 23, y: height - 40, width: 524, height: 25)
+        note.frame = NSRect(x: 23, y: height - 112, width: 524, height: 66)
         note.lineBreakMode = .byWordWrapping
         note.maximumNumberOfLines = 4
         search.frame = NSRect(x: 23, y: 342, width: 524, height: 30)
@@ -65,7 +70,30 @@ final class ChangeSheet: NSWindow, NSSearchFieldDelegate {
         for view in [currentIcon, heading, note, search, list, empty, other, all, cancel, applyButton] {
             contentView?.addSubview(view)
         }
-        if undo { preview() } else { loadRecommendations() }
+        if case .replace(let source) = modal {
+            showReplacement(source, height: height)
+        } else if undo {
+            preview()
+        } else {
+            loadRecommendations()
+        }
+    }
+
+    private func showReplacement(_ source: ApplicationGroup, height: CGFloat) {
+        phase = .reviewing
+        for view in [currentIcon, heading, search, list, empty, other, all] { view.isHidden = true }
+        let draft = ReplacementView(source: source, model: model, height: height - 56)
+        draft.onEdit = { [weak self] changes in
+            self?.changes = changes
+            self?.applyButton.isEnabled = !changes.isEmpty
+        }
+        replacement = draft
+        contentView?.addSubview(draft)
+        cancel.frame = NSRect(x: 312, y: 15, width: 100, height: 32)
+        note.stringValue = L10n.text("macOS may ask you to confirm each change.")
+        note.frame = NSRect(x: 22, y: 20, width: 284, height: 18)
+        applyButton.title = L10n.text("Confirm Replacement")
+        applyButton.isEnabled = false
     }
 
     private func loadRecommendations() {
@@ -191,7 +219,7 @@ final class ChangeSheet: NSWindow, NSSearchFieldDelegate {
         let running = phase == .applying || phase == .stopping
         placeTitle(showIcon: false)
         search.isHidden = true
-        list.frame = NSRect(x: 12, y: 60, width: 546, height: 314)
+        list.frame = NSRect(x: 12, y: 60, width: 546, height: note.frame.minY - 64)
         empty.isHidden = !changes.isEmpty
         empty.stringValue = L10n.text("Already set. No changes needed.")
         other.title = L10n.text("Back")
@@ -273,6 +301,7 @@ final class ChangeSheet: NSWindow, NSSearchFieldDelegate {
             return
         }
         lookup?.cancel()
+        replacement?.cancel()
         sheetParent?.endSheet(self)
     }
 
@@ -287,6 +316,13 @@ final class ChangeSheet: NSWindow, NSSearchFieldDelegate {
                     self?.updateSummary()
                 })
         else { return }
+        if let replacement {
+            replacement.removeFromSuperview()
+            self.replacement = nil
+            note.frame = NSRect(x: 23, y: heading.frame.minY - 72, width: 524, height: 66)
+            heading.isHidden = false
+            list.isHidden = false
+        }
         phase = .applying
         preview()
         Task {

@@ -9,6 +9,7 @@
 "%ld items" = "%ld items";
 "%ld of %ld selected" = "%ld of %ld selected";
 "%ld skipped" = "%ld skipped";
+"%ld to replace · %ld to keep" = "%ld to replace · %ld to keep";
 "%ld types   ›" = "%ld types   ›";
 "%ld unchanged" = "%ld unchanged";
 "%ld unverified" = "%ld unverified";
@@ -26,6 +27,7 @@
 "Already set. No changes needed." = "Already set. No changes needed.";
 "An individual file setting may still apply." = "An individual file setting may still apply.";
 "App unavailable" = "App unavailable";
+"App-specific scheme" = "App-specific scheme";
 "Appearance" = "Appearance";
 "Apple Books" = "Apple Books";
 "Applications" = "Applications";
@@ -38,6 +40,8 @@
 "Audio" = "Audio";
 "Automatic Lightweight Mode" = "Automatic Lightweight Mode";
 "Back" = "Back";
+"Choose a different app that supports at least one of these types." = "Choose a different app that supports at least one of these types.";
+"Confirm Replacement" = "Confirm Replacement";
 "CSV Spreadsheet" = "CSV Spreadsheet";
 "Calendar" = "Calendar";
 "Cancel" = "Cancel";
@@ -68,6 +72,7 @@
 "Couldn’t check for updates" = "Couldn’t check for updates";
 "Current app  " = "Current app  ";
 "Current" = "Current";
+"Custom" = "Custom";
 "Cut" = "Cut";
 "Dark" = "Dark";
 "Data" = "Data";
@@ -123,11 +128,14 @@
 "JPEG Image" = "JPEG Image";
 "JSON Document" = "JSON Document";
 "Journal" = "Journal";
+"Keep Current App" = "Keep Current App";
 "Keep Doyi in memory for faster reopening." = "Keep Doyi in memory for faster reopening.";
+"Keeping %ld ›" = "Keeping %ld ›";
 "Language" = "Language";
 "Launch at Login" = "Launch at Login";
 "Light" = "Light";
 "Loading…" = "Loading…";
+"macOS may ask you to confirm each change." = "macOS may ask you to confirm each change.";
 "MP3 Audio" = "MP3 Audio";
 "MPEG-4 Audio" = "MPEG-4 Audio";
 "MPEG-4 Video" = "MPEG-4 Video";
@@ -151,6 +159,7 @@
 "Newsgroups" = "Newsgroups";
 "No Applications" = "No Applications";
 "No Changes Yet" = "No Changes Yet";
+"No compatible app" = "No compatible app";
 "No matches" = "No matches";
 "No matches. Choose another app." = "No matches. Choose another app.";
 "No matching extension. Use + to add one or ⌘I in Finder for a single file." = "No matching extension. Use + to add one or ⌘I in Finder for a single file.";
@@ -183,6 +192,9 @@
 "Reminders" = "Reminders";
 "Remote Terminal" = "Remote Terminal";
 "Remove from Favorites" = "Remove from Favorites";
+"Replace %@" = "Replace %@";
+"Replace App…" = "Replace App…";
+"Replacement App" = "Replacement App";
 "Reset Doyi settings?" = "Reset Doyi settings?";
 "Reset Settings…" = "Reset Settings…";
 "Reset appearance, language and menu bar options. Keep login items, history, favorites and default apps." = "Reset appearance, language and menu bar options. Keep login items, history, favorites and default apps.";
@@ -211,6 +223,7 @@
 "Settings…" = "Settings…";
 "Shortcuts" = "Shortcuts";
 "Show All Favorites" = "Show All Favorites";
+"Show All" = "Show All";
 "Show Doyi in Menu Bar" = "Show Doyi in Menu Bar";
 "Show Doyi" = "Show Doyi";
 "Show" = "Show";
@@ -222,6 +235,7 @@
 "Stocks" = "Stocks";
 "Stop After Current" = "Stop After Current";
 "Stopping…" = "Stopping…";
+"Suggest by Type" = "Suggest by Type";
 "Switch Default App" = "Switch Default App";
 "System Settings" = "System Settings";
 "TV Links" = "TV Links";

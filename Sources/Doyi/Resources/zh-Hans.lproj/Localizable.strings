@@ -9,6 +9,7 @@
 "%ld items" = "共 %ld 项";
 "%ld of %ld selected" = "已选 %ld / %ld 项";
 "%ld skipped" = "未执行 %ld 项";
+"%ld to replace · %ld to keep" = "替换 %ld 项 · 保留 %ld 项";
 "%ld types   ›" = "%ld 项   ›";
 "%ld unchanged" = "无需更改 %ld 项";
 "%ld unverified" = "待确认 %ld 项";
@@ -26,6 +27,7 @@
 "Already set. No changes needed." = "默认应用已相同，无需更改。";
 "An individual file setting may still apply." = "此文件的独立设置可能继续生效。";
 "App unavailable" = "应用已移除";
+"App-specific scheme" = "应用专属协议";
 "Appearance" = "外观";
 "Apple Books" = "图书";
 "Applications" = "按应用查看";
@@ -38,6 +40,8 @@
 "Audio" = "音频";
 "Automatic Lightweight Mode" = "自动轻量模式";
 "Back" = "返回";
+"Choose a different app that supports at least one of these types." = "请选择其他支持至少一种所列类型的应用。";
+"Confirm Replacement" = "确认替换";
 "CSV Spreadsheet" = "CSV 表格";
 "Calendar" = "日历订阅";
 "Cancel" = "取消";
@@ -68,6 +72,7 @@
 "Couldn’t check for updates" = "无法检查更新";
 "Current app  " = "当前默认应用  ";
 "Current" = "已设置";
+"Custom" = "自定义";
 "Cut" = "剪切";
 "Dark" = "深色";
 "Data" = "数据";
@@ -123,11 +128,14 @@
 "JPEG Image" = "JPEG 图像";
 "JSON Document" = "JSON 文档";
 "Journal" = "手记";
+"Keep Current App" = "保留原应用";
 "Keep Doyi in memory for faster reopening." = "关闭窗口后保持常驻，再次打开更快。";
+"Keeping %ld ›" = "查看保留的 %ld 项 ›";
 "Language" = "语言";
 "Launch at Login" = "登录时启动";
 "Light" = "浅色";
 "Loading…" = "正在读取…";
+"macOS may ask you to confirm each change." = "macOS 可能会逐项请求确认。";
 "MP3 Audio" = "MP3 音频";
 "MPEG-4 Audio" = "MPEG-4 音频";
 "MPEG-4 Video" = "MPEG-4 视频";
@@ -151,6 +159,7 @@
 "Newsgroups" = "新闻组";
 "No Applications" = "暂无关联应用";
 "No Changes Yet" = "还没有更改记录";
+"No compatible app" = "暂无兼容应用";
 "No matches" = "没有匹配的类型或应用";
 "No matches. Choose another app." = "未找到匹配项，可选择其他应用。";
 "No matching extension. Use + to add one or ⌘I in Finder for a single file." = "未找到匹配的扩展名。可用 + 添加，或在访达按 ⌘I 单独设置文件。";
@@ -183,6 +192,9 @@
 "Reminders" = "提醒事项";
 "Remote Terminal" = "远程终端";
 "Remove from Favorites" = "移出常用";
+"Replace %@" = "替换 %@";
+"Replace App…" = "替换应用…";
+"Replacement App" = "替换为";
 "Reset Doyi settings?" = "恢复得宜的默认设置？";
 "Reset Settings…" = "恢复默认设置…";
 "Reset appearance, language and menu bar options. Keep login items, history, favorites and default apps." = "将重置外观、语言和菜单栏选项。登录项、更改记录、常用项目和默认应用保持不变。";
@@ -211,6 +223,7 @@
 "Settings…" = "设置…";
 "Shortcuts" = "快捷指令";
 "Show All Favorites" = "查看全部常用";
+"Show All" = "显示全部";
 "Show Doyi in Menu Bar" = "在菜单栏显示得宜";
 "Show Doyi" = "显示主窗口";
 "Show" = "查看";
@@ -222,6 +235,7 @@
 "Stocks" = "股市";
 "Stop After Current" = "停止后续更改";
 "Stopping…" = "等待当前项完成";
+"Suggest by Type" = "按类型推荐";
 "Switch Default App" = "切换默认应用";
 "System Settings" = "系统设置";
 "TV Links" = "电视链接";

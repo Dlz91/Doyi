@@ -19,6 +19,8 @@ final class MainView: NSView, NSSearchFieldDelegate {
     private lazy var reload = iconAction("arrow.clockwise", L10n.text("Refresh  ⌘R"), self, #selector(refresh))
     private lazy var plus = iconAction("plus", L10n.text("Add Type  ⌘N"), self, #selector(add))
     private lazy var addFromSearch = NSButton(title: L10n.text("Add Type…"), target: self, action: #selector(add))
+    private lazy var replace = iconAction(
+        "arrow.left.arrow.right", L10n.text("Replace App…"), self, #selector(replaceApp))
     private lazy var star = iconAction("star", L10n.text("Toggle Favorite"), self, #selector(toggleStar))
     private lazy var clear = NSButton(title: L10n.text("Clear"), target: self, action: #selector(clearSelection))
     private lazy var change = NSButton(title: L10n.text("Change All…"), target: self, action: #selector(edit))
@@ -44,12 +46,13 @@ final class MainView: NSView, NSSearchFieldDelegate {
         addFromSearch.bezelColor = .leaf
         addFromSearch.isHidden = true
         addFromSearch.sizeToFit()
+        replace.isHidden = true
         clear.isBordered = false
         clear.keyEquivalent = "\u{1b}"
         change.keyEquivalent = "\r"
         change.bezelColor = .leaf
         [
-            sidebar, scroll, heading, search, collapse, reload, plus, back, status, hint, empty, addFromSearch,
+            sidebar, scroll, heading, search, collapse, replace, reload, plus, back, status, hint, empty, addFromSearch,
             star, clear, change,
         ]
         .forEach(addSubview)
@@ -115,6 +118,8 @@ final class MainView: NSView, NSSearchFieldDelegate {
         sidebar.select(page)
         heading.stringValue = searchMode ? L10n.text("Search Results") : app.map(displayName) ?? page.title
         back.isHidden = app == nil || searchMode
+        replace.isHidden = back.isHidden || rows.isEmpty
+        replace.isEnabled = !model.loading
         reload.isEnabled = !model.loading
         scroll.isHidden = library
         hint.isHidden = library || count > 0
@@ -185,7 +190,10 @@ final class MainView: NSView, NSSearchFieldDelegate {
         search.frame = NSRect(x: w - searchWidth - 20, y: 15, width: searchWidth, height: 32)
         plus.frame = NSRect(x: search.frame.minX - 42, y: 15, width: 32, height: 32)
         reload.frame = plus.frame.offsetBy(dx: -35, dy: 0)
-        heading.frame = NSRect(x: titleX, y: 18, width: max(60, reload.frame.minX - titleX - 10), height: 27)
+        replace.frame = reload.frame.offsetBy(dx: -35, dy: 0)
+        let end = replace.isHidden ? reload.frame.minX : replace.frame.minX
+        heading.frame = NSRect(x: titleX, y: 18, width: max(0, end - titleX - 10), height: 27)
+        heading.toolTip = heading.stringValue
         scroll.frame = NSRect(
             x: left, y: Layout.toolbarHeight, width: w - left, height: h - Layout.toolbarHeight - Layout.footerHeight)
         other?.frame = NSRect(x: left, y: Layout.toolbarHeight, width: w - left, height: h - Layout.toolbarHeight)
@@ -228,6 +236,13 @@ final class MainView: NSView, NSSearchFieldDelegate {
         needsLayout = true
         needsDisplay = true
     }
+    @objc private func replaceApp() {
+        guard let app = model.selectedApp, !model.loading, !model.searching, model.modal == nil else { return }
+        let rows = model.visible.filter { model.selection.isEmpty || model.selection.contains($0.id) }
+        guard !rows.isEmpty else { return }
+        model.modal = .replace(ApplicationGroup(id: app, entries: rows, name: displayName(app)))
+    }
+
     @objc private func goBack() { model.selectedApp = nil }
     @objc private func clearSelection() { model.selection = [] }
     @objc private func edit() { model.choose(model.visible, ids: model.selection) }
