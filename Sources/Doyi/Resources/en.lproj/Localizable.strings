@@ -287,3 +287,23 @@
 "You will lose the undo history. Your default apps will stay the same." = "You will lose the undo history. Your default apps will stay the same.";
 "ZIP Archive" = "ZIP Archive";
 "e.g. .md or mailto" = "e.g. .md or mailto";
+
+/* Experimental association removal */
+"Remove and Clear Default (Experimental)…" = "Remove and Clear Default (Experimental)…";
+"There is no default app to clear." = "There is no default app to clear.";
+"Clear the default app for %@?" = "Clear the default app for %@?";
+"Experimental · Doyi will back up your associations, clear %@ as the default and remove this entry from Doyi.\n\nThis restarts Launch Services for your account. Opening files may be interrupted briefly. You cannot undo this from History." = "Experimental · Doyi will back up your associations, clear %@ as the default and remove this entry from Doyi.\n\nThis restarts Launch Services for your account. Opening files may be interrupted briefly. You cannot undo this from History.";
+"Clear and Remove" = "Clear and Remove";
+"Clearing the default for %@…" = "Clearing the default for %@…";
+"Waiting for macOS to save the association, then backing up and checking your other defaults." = "Waiting for macOS to save the association, then backing up and checking your other defaults.";
+"Could not confirm removal for %@" = "Could not confirm removal for %@";
+"Default cleared for %@" = "Default cleared for %@";
+"The manual entry was removed. Other saved associations were verified." = "The manual entry was removed. Other saved associations were verified.";
+"Show Backup" = "Show Backup";
+"The association could not be matched safely. Nothing was changed." = "The association could not be matched safely. Nothing was changed.";
+"Launch Services could not restart. The original settings were restored." = "Launch Services could not restart. The original settings were restored.";
+"The system may have changed. Doyi kept the manual entry. Review your default apps and the backup." = "The system may have changed. Doyi kept the manual entry. Review your default apps and the backup.";
+"macOS has not saved a matching association yet. Nothing was changed. Try again later." = "macOS has not saved a matching association yet. Nothing was changed. Try again later.";
+"Doyi could not create or verify the backup. Nothing was changed." = "Doyi could not create or verify the backup. Nothing was changed.";
+"Could not verify Launch Services for your account. Nothing was changed." = "Could not verify Launch Services for your account. Nothing was changed.";
+"The default app changed. Review it before trying again." = "The default app changed. Review it before trying again.";

@@ -43,6 +43,17 @@ final class ChangeCoordinator {
         if isBusy { state = .stopping }
     }
 
+    func startRemoval(_ removal: AssociationRemoval) -> Task<RemovalResult, Never>? {
+        guard !isBusy, service is DefaultAppService else { return nil }
+        state = .applying
+        return Task {
+            defer { state = .idle }
+            return await Task.detached(priority: .userInitiated) {
+                await removal.perform(in: .live())
+            }.value
+        }
+    }
+
     func start(_ plan: [Change], progress: @escaping (Int) -> Void = { _ in }) -> Task<ChangeReport, Never>? {
         guard !isBusy, !plan.isEmpty else { return nil }
         state = .applying

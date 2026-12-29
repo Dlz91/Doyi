@@ -256,8 +256,29 @@ final class AssociationTable: NSTableView, NSTableViewDelegate, NSTableViewDataS
                 remove.representedObject = (name, scheme)
                 remove.toolTip = L10n.text("Only removes the manual entry. Default apps stay the same.")
             }
+            if !names.isEmpty, AssociationRemoval.eligible(items[i], manual: model.extra) {
+                let entry = items[i]
+                let item = menu.addItem(
+                    withTitle: L10n.text("Remove and Clear Default (Experimental)…"),
+                    action: nil, keyEquivalent: "")
+                if let app = entry.app, let name = names.first, !model.changes.isBusy {
+                    item.representedObject = AssociationRemoval(ext: name, id: entry.id, app: app)
+                    item.action = #selector(clearDefault(_:))
+                    item.target = self
+                } else {
+                    item.isEnabled = false
+                    if entry.app == nil { item.toolTip = L10n.text("There is no default app to clear.") }
+                }
+            }
         }
         return menu
+    }
+
+    @objc private func clearDefault(_ sender: NSMenuItem) {
+        guard let removal = sender.representedObject as? AssociationRemoval, let window,
+            window.attachedSheet == nil, !model.changes.isBusy
+        else { return }
+        Task { await removal.confirm(in: window, model: model) }
     }
 
     @objc private func removeCustom(_ sender: NSMenuItem) {

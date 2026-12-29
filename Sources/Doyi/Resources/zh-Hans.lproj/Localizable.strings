@@ -287,3 +287,23 @@
 "You will lose the undo history. Your default apps will stay the same." = "清空后将无法通过记录撤销更改。当前默认应用保持不变。";
 "ZIP Archive" = "ZIP 压缩文件";
 "e.g. .md or mailto" = "例如 .md 或 mailto";
+
+/* Experimental association removal */
+"Remove and Clear Default (Experimental)…" = "移除并解除系统关联（实验性）…";
+"There is no default app to clear." = "尚未设置默认应用，无需解除关联。";
+"Clear the default app for %@?" = "解除 %@ 的系统关联？";
+"Experimental · Doyi will back up your associations, clear %@ as the default and remove this entry from Doyi.\n\nThis restarts Launch Services for your account. Opening files may be interrupted briefly. You cannot undo this from History." = "实验性功能 · 得宜会先备份系统关联，再解除与「%@」的关联，并移除这条手动记录。\n\n此操作会重启当前用户的启动服务（lsd），可能短暂影响文件打开。无法通过更改记录撤销。";
+"Clear and Remove" = "解除并移除";
+"Clearing the default for %@…" = "正在解除 %@ 的关联…";
+"Waiting for macOS to save the association, then backing up and checking your other defaults." = "正在等待系统保存关联，随后会备份并核对其他默认应用。";
+"Could not confirm removal for %@" = "未能确认 %@ 的关联已解除";
+"Default cleared for %@" = "已解除 %@ 的系统关联";
+"The manual entry was removed. Other saved associations were verified." = "已移除手动记录，并核对其他已保存的关联。";
+"Show Backup" = "查看备份";
+"The association could not be matched safely. Nothing was changed." = "未能匹配到唯一且安全的关联记录，未修改系统设置。";
+"Launch Services could not restart. The original settings were restored." = "启动服务无法重启，已恢复原有配置。";
+"The system may have changed. Doyi kept the manual entry. Review your default apps and the backup." = "系统设置可能已变更，得宜保留了手动记录。请核对默认应用和备份。";
+"macOS has not saved a matching association yet. Nothing was changed. Try again later." = "系统尚未保存匹配的关联记录，未修改系统设置。请稍后重试。";
+"Doyi could not create or verify the backup. Nothing was changed." = "无法创建或校验备份，未修改系统设置。";
+"Could not verify Launch Services for your account. Nothing was changed." = "无法确认当前用户的启动服务，未修改系统设置。";
+"The default app changed. Review it before trying again." = "默认应用已变化，请核对后再试。";
