@@ -1,6 +1,6 @@
 import AppKit
 
-struct Preferences: Equatable, Codable, Sendable {
+struct Preferences: Equatable, Sendable {
     enum Language: String, CaseIterable, Codable, Sendable {
         case system
         case chinese = "zh-Hans"
@@ -40,10 +40,6 @@ struct Preferences: Equatable, Codable, Sendable {
     var showInMenuBar = true
     var automaticLightweight = true
     var experimentalFeatures = false
-
-    private enum CodingKeys: String, CodingKey {
-        case language, theme, showInMenuBar, automaticLightweight
-    }
 
     init() {}
 

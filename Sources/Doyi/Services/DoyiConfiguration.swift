@@ -3,7 +3,7 @@ import AppKit
 /// Portable settings only. File paths, login items and change history stay on this Mac.
 struct DoyiConfiguration: Codable, Sendable {
     let version: Int
-    let preferences: Preferences
+    let preferences: SavedPreferences
     var extensions: [String]
     var schemes: [String]
     var favorites: [String]
@@ -12,11 +12,38 @@ struct DoyiConfiguration: Codable, Sendable {
     @MainActor
     init(model: AssociationModel, preferences: Preferences) {
         version = 1
-        self.preferences = preferences
+        self.preferences = SavedPreferences(preferences)
         extensions = model.extra
         schemes = model.schemes
         favorites = model.favoriteKeys
         defaultApps = [:]
+    }
+
+    struct SavedPreferences: Codable, Sendable {
+        let language: Preferences.Language
+        let theme: Preferences.Theme
+        let showInMenuBar: Bool
+        let automaticLightweight: Bool
+        // Earlier v1 exports omit this key. Only an explicit value should replace the local setting.
+        let experimentalFeatures: Bool?
+
+        init(_ preferences: Preferences) {
+            language = preferences.language
+            theme = preferences.theme
+            showInMenuBar = preferences.showInMenuBar
+            automaticLightweight = preferences.automaticLightweight
+            experimentalFeatures = preferences.experimentalFeatures
+        }
+
+        func applying(to current: Preferences) -> Preferences {
+            var restored = current
+            restored.language = language
+            restored.theme = theme
+            restored.showInMenuBar = showInMenuBar
+            restored.automaticLightweight = automaticLightweight
+            if let experimentalFeatures { restored.experimentalFeatures = experimentalFeatures }
+            return restored
+        }
     }
 
     private var catalog: [Entry] {

@@ -313,9 +313,13 @@ final class SettingsWindow: NSWindow {
             lines.append(L10n.text("Skipped %ld associations with unavailable types or apps.", plan.skipped))
         }
         alert.informativeText = lines.joined(separator: "\n\n")
-        let prefs = NSButton(
-            checkboxWithTitle: L10n.text("Restore appearance, language and menu bar options"),
-            target: nil, action: nil)
+        let restoreTitle =
+            switch config.preferences.experimentalFeatures {
+            case true: L10n.text("Restore settings and enable experimental features")
+            case false: L10n.text("Restore settings and disable experimental features")
+            case nil: L10n.text("Restore appearance, language and menu bar options")
+            }
+        let prefs = NSButton(checkboxWithTitle: restoreTitle, target: nil, action: nil)
         prefs.state = .on
         let review = NSButton(
             checkboxWithTitle: L10n.text("Review %ld default app changes", plan.changes.count),
@@ -333,9 +337,7 @@ final class SettingsWindow: NSWindow {
         alert.beginSheetModal(for: self) { [weak self] response in
             guard response == .alertFirstButtonReturn, let self, let model = self.dataModel() else { return }
             if prefs.state == .on {
-                var restored = config.preferences
-                restored.experimentalFeatures = self.preferences.experimentalFeatures
-                self.onChange(restored)
+                self.onChange(config.preferences.applying(to: self.preferences))
             }
             model.merge(config)
             if review.state == .on && !plan.changes.isEmpty { self.reviewDefaults(plan.changes) }

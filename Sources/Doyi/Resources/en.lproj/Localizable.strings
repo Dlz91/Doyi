@@ -148,6 +148,8 @@
 "Merge %ld custom types and %ld favorites with your current list." = "Merge %ld custom types and %ld favorites with your current list.";
 "Only removes the manual entry. Default apps stay the same." = "Only removes the manual entry. Default apps stay the same.";
 "Remove %@ from Doyi" = "Remove %@ from Doyi";
+"Restore settings and enable experimental features" = "Restore settings and enable experimental features";
+"Restore settings and disable experimental features" = "Restore settings and disable experimental features";
 "Restore appearance, language and menu bar options" = "Restore appearance, language and menu bar options";
 "Review %ld default app changes" = "Review %ld default app changes";
 "Skipped %ld associations with unavailable types or apps." = "Skipped %ld associations with unavailable types or apps.";

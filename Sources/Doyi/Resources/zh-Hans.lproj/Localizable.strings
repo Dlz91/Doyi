@@ -148,6 +148,8 @@
 "Merge %ld custom types and %ld favorites with your current list." = "将 %ld 个自定义类型和 %ld 个常用项合并到当前列表。";
 "Only removes the manual entry. Default apps stay the same." = "仅移除手动记录，不更改系统默认应用。";
 "Remove %@ from Doyi" = "从得宜移除 %@";
+"Restore settings and enable experimental features" = "恢复偏好设置并开启实验性功能";
+"Restore settings and disable experimental features" = "恢复偏好设置并关闭实验性功能";
 "Restore appearance, language and menu bar options" = "恢复外观、语言和菜单栏设置";
 "Review %ld default app changes" = "预览 %ld 项默认应用变更";
 "Skipped %ld associations with unavailable types or apps." = "已跳过 %ld 项关联，对应的类型或应用在本机不可用。";
